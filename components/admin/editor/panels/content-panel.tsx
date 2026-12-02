@@ -21,6 +21,7 @@ const DEFAULT_CTA: Record<string, string> = {
   "opening-night": "Reserve a table",
   "dalawang-wika": "Book a free consultation",
   blueprint: "Start a project consult",
+  "dmv-gates": "Free estimate",
   prompt: "Book a build sprint",
   commit: "Hire me for a project",
 };

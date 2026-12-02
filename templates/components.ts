@@ -33,4 +33,5 @@ export const TEMPLATE_COMPONENTS: Record<string, ComponentType<TemplateProps>> =
   "blueprint": dynamic(() => import("./blueprint/Card"), { loading: CardSkeletonFill }),
   "prompt": dynamic(() => import("./prompt/Card"), { loading: CardSkeletonFill }),
   "commit": dynamic(() => import("./commit/Card"), { loading: CardSkeletonFill }),
+  "dmv-gates": dynamic(() => import("./dmv-gates/Card"), { loading: CardSkeletonFill }),
 };

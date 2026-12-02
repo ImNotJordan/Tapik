@@ -217,6 +217,59 @@ export function createClientCard(input: NewClientInput): { client: Client; card:
   return { client, card: { ...card, clientId: client.id }, invite };
 }
 
+/** A card already exists and the client has agreed: attach their account and a draft invite. */
+export function assignClientToCard(input: {
+  cardId: string;
+  client: { name: string; email: string; phone?: string; company?: string };
+  permissions: CardPermissions;
+}): { ok: true; client: Client; invite: Invite | null } | { ok: false; error: string } {
+  const db = readDB();
+  const card = db.cards.find((c) => c.id === input.cardId);
+  if (!card) return { ok: false, error: "That card doesn't exist anymore." };
+  if (card.clientId) return { ok: false, error: "This card already has a client." };
+  const email = input.client.email.trim().toLowerCase();
+  if (email && db.clients.some((c) => c.email.toLowerCase() === email)) return { ok: false, error: `${email} already has a card. Find them in Clients.` };
+  const now = nowISO();
+  const client: Client = {
+    id: uid("cl"),
+    name: input.client.name.trim(),
+    email,
+    phone: input.client.phone || undefined,
+    company: input.client.company || undefined,
+    status: "invited",
+    invitedAt: now,
+    cardId: card.id,
+  };
+  const invite: Invite | null = email
+    ? {
+        id: uid("inv"),
+        clientId: client.id,
+        cardId: card.id,
+        token: uid("t").slice(2) + Math.random().toString(36).slice(2, 6),
+        createdAt: now,
+        expiresAt: new Date(Date.now() + PRICING.inviteValidDays * 86_400_000).toISOString(),
+        status: "draft",
+      }
+    : null;
+  patchCard(card.id, { clientId: client.id, permissions: input.permissions });
+  updateDB((d) => ({
+    ...d,
+    clients: [client, ...d.clients.filter((c) => c.id !== client.id)],
+    invites: invite ? [invite, ...d.invites.filter((i) => i.id !== invite.id)] : d.invites,
+  }));
+  return { ok: true, client, invite };
+}
+
+/** Show a client the server just attached, before the live listener catches up. */
+export function rememberAssignedClient(client: Client, invite: Invite | null, permissions: CardPermissions) {
+  patchCard(client.cardId, { clientId: client.id, permissions });
+  updateDB((d) => ({
+    ...d,
+    clients: [client, ...d.clients.filter((c) => c.id !== client.id)],
+    invites: invite ? [invite, ...d.invites.filter((i) => i.id !== invite.id)] : d.invites,
+  }));
+}
+
 /** Send by email (status "sent") or mark as shared by link ("Copy link instead"). */
 export async function sendInvite(inviteId: string, opts: { subject: string; message: string; channel: "email" | "link" }): Promise<Res<Invite>> {
   const db = readDB();

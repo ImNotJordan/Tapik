@@ -34,7 +34,7 @@ export async function refreshPublicPages(slugs: string[]): Promise<void> {
 const slugOf = (cardId: string) => readDB().cards.find((c) => c.id === cardId)?.slug;
 
 /** Publishes the draft. `comped`: the card's template, if publishing unlocked it (a client card on a template the studio picked). */
-export async function publishCard(cardId: string): Promise<Result<{ publishedAt: string; comped: string | null }>> {
+export async function publishCard(cardId: string): Promise<Result<{ publishedAt: string; comped: string | null; slug?: string }>> {
   if (!isFirebaseMode) {
     const comped = portal.ensureTemplateUnlockedLocally(cardId);
     const r = await api.publishCard(cardId);
@@ -44,7 +44,7 @@ export async function publishCard(cardId: string): Promise<Result<{ publishedAt:
   const r = await call<{ publishedAt: string; slug: string; comped?: string | null }>("publishCard", { cardId });
   if (!r.ok) return r;
   await refreshPublicPages([r.data.slug]);
-  return { ok: true, data: { publishedAt: r.data.publishedAt, comped: r.data.comped ?? null } };
+  return { ok: true, data: { publishedAt: r.data.publishedAt, comped: r.data.comped ?? null, slug: r.data.slug } };
 }
 
 export async function unpublishCard(cardId: string): Promise<Result> {

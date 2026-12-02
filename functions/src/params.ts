@@ -1,11 +1,11 @@
 /**
  * Function settings from functions/.env.<project> (non-secret) and Secret Manager (secrets).
- * APP_BASE_URL: where links in emails point (https://tapik.ph in production).
+ * APP_BASE_URL: where links in emails point (https://tapik.online in production).
  * ENFORCE_APP_CHECK: turn on once the reCAPTCHA Enterprise key is set up (DEPLOY.md).
  */
 import { defineString } from "firebase-functions/params";
 
-export const APP_BASE_URL = defineString("APP_BASE_URL", { default: "https://tapik.ph" });
+export const APP_BASE_URL = defineString("APP_BASE_URL", { default: "https://tapik.online" });
 /** enforceAppCheck takes a plain boolean, read when functions are loaded (deploy and cold start). */
 export const enforceAppCheck = process.env.ENFORCE_APP_CHECK === "true";
 

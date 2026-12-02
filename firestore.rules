@@ -143,6 +143,13 @@ service cloud.firestore {
       allow read: if isAdmin();
     }
 
+    // Public "Message us" notes. Created only by the Admin SDK (/api/inquiries).
+    match /inquiries/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']);
+    }
+
     // mail/ is the Trigger Email queue: Functions only. Everything else: denied.
     // templateRequestLocks/{cardId}__{templateId}: Functions only (falls through to the deny below).
     // settings/payment: admins read it through the settings match above; it's written only by

@@ -22,6 +22,7 @@ import { preview as dalawangWika } from "./dalawang-wika/preview";
 import { preview as blueprint } from "./blueprint/preview";
 import { preview as prompt } from "./prompt/preview";
 import { preview as commit } from "./commit/preview";
+import { preview as dmvGates } from "./dmv-gates/preview";
 
 /** Template id → the sample card its thumbnail renders. */
 export const TEMPLATE_PREVIEWS: Record<string, CardBundle> = {
@@ -48,6 +49,7 @@ export const TEMPLATE_PREVIEWS: Record<string, CardBundle> = {
   "blueprint": blueprint,
   "prompt": prompt,
   "commit": commit,
+  "dmv-gates": dmvGates,
 };
 
 export function getPreview(templateId: string): CardBundle {

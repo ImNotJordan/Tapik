@@ -5,7 +5,9 @@
  */
 import * as portal from "@/lib/store/portal";
 import { patchCard } from "@/lib/store/actions";
-import type { Card } from "@/lib/types";
+import { readDB } from "@/lib/store/db";
+import { templatePricing } from "@/lib/entitlements";
+import type { Card, CardPermissions } from "@/lib/types";
 import { isFirebaseMode } from "./mode";
 import type { Result } from "./types";
 
@@ -47,6 +49,54 @@ export async function createClientCard(input: CreateClientInput): Promise<Result
   if (!r.ok) return r;
   if (!r.data.inviteId) return { ok: false, error: "The card was created, but its invite wasn’t. Send one from Clients." };
   return { ok: true, data: { clientId: r.data.clientId, clientName: input.client.name, clientEmail: input.client.email.trim().toLowerCase(), cardId: r.data.cardId, inviteId: r.data.inviteId } };
+}
+
+export type Assigned = { clientId: string; inviteId: string | null; name: string; email: string };
+
+/** The card already exists. The client agreed, so add their account and a draft invite. A paid template on the card is unlocked for them. */
+export async function assignClientToCard(input: {
+  cardId: string;
+  client: { name: string; email: string; phone?: string; company?: string };
+  permissions: CardPermissions;
+  unlock?: { paid: boolean; reference?: string; reason?: string };
+}): Promise<Result<Assigned>> {
+  const card = readDB().cards.find((c) => c.id === input.cardId);
+  const price = card ? templatePricing(card.templateId, portal.pricingOf(readDB())) : null
+  const unlock = price?.tier === "paid" && !price.isDefault ? (input.unlock ?? { paid: false, reason: "The client agreed to this card." }) : undefined;
+
+  if (!isFirebaseMode) {
+    const res = portal.assignClientToCard(input);
+    if (!res.ok) return res;
+    if (unlock && card) await portal.unlockTemplateNow(card.id, card.templateId, unlock);
+    return { ok: true, data: { clientId: res.client.id, inviteId: res.invite?.id ?? null, name: res.client.name, email: res.client.email } };
+  }
+
+  const res = await fetch("/api/cards/assign-client", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...input, unlock }),
+  });
+  const body = (await res.json().catch(() => ({}))) as { error?: string; clientId?: string; inviteId?: string; name?: string; email?: string };
+  if (!res.ok || !body.clientId) return { ok: false, error: body.error || "Their details didn’t save. Try again." };
+  const now = new Date().toISOString();
+  const email = body.email || input.client.email.trim().toLowerCase();
+  portal.rememberAssignedClient(
+    {
+      id: body.clientId,
+      name: body.name || input.client.name.trim(),
+      email,
+      phone: input.client.phone || undefined,
+      company: input.client.company || undefined,
+      status: "invited",
+      invitedAt: now,
+      cardId: input.cardId,
+    },
+    body.inviteId
+      ? { id: body.inviteId, clientId: body.clientId, cardId: input.cardId, token: "", createdAt: now, expiresAt: now, status: "draft" }
+      : null,
+    input.permissions,
+  );
+  return { ok: true, data: { clientId: body.clientId, inviteId: body.inviteId ?? null, name: body.name || input.client.name.trim(), email } };
 }
 
 export async function setClientDisabled(clientId: string, disabled: boolean): Promise<Result> {

@@ -22,8 +22,9 @@
  *   settings/library                  { disabledTemplates, disabledThemes, savedTemplates }
  *   settings/app                      the admin company's public details
  *   settings/private                  payment instructions, sender (admin only)
- *   mail/{id}                         Trigger Email extension queue (functions only)
+ *   mail/{id}                         Outgoing email queue (functions send it; the inquiries API writes message alerts)
  *   nfcTags/{tagId} nfcBatches/{id}   NFC tags (phase 8)
+ *   metricsDaily/{id} errorGroups/{id} Speed and error telemetry (lib/telemetry.ts); Admin SDK only, no client access
  */
 
 export const COL = {
@@ -46,6 +47,12 @@ export const COL = {
   mail: "mail",
   nfcTags: "nfcTags",
   nfcBatches: "nfcBatches",
+  /** inquiries/{id}: someone on the public page asked for a card. Written by /api/inquiries. */
+  inquiries: "inquiries",
+  /** metricsDaily/{day}__{area}__{cardId|all}: page-load speed and error counts per day (Philippine time). Server only. */
+  metricsDaily: "metricsDaily",
+  /** errorGroups/{day}__{hash}: one row per distinct error per day, with a count. Server only. */
+  errorGroups: "errorGroups",
 } as const;
 
 export const SETTINGS = { pricing: "pricing", library: "library", app: "app", private: "private", payment: "payment" } as const;

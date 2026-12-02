@@ -33,6 +33,7 @@ import {
   Geist_Mono,
   Fira_Code,
   Albert_Sans,
+  Imbue,
   Atkinson_Hyperlegible_Next,
   Archivo,
   Bodoni_Moda,
@@ -97,6 +98,17 @@ export const albertSans = Albert_Sans({
   variable: "--font-albert",
   display: "swap",
   preload: false,
+});
+
+/* Landing monument: a condensed masthead serif, loaded only with the home page. */
+export const imbue = Imbue({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-imbue",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["Palatino Linotype", "Palatino", "serif"],
 });
 export const bodoniModa = Bodoni_Moda({
   subsets: ["latin"],

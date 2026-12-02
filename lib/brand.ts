@@ -9,18 +9,18 @@ export const BRAND = {
   name: "Tapik",
   tagline: "Your business card, one tap away.",
   poweredBy: "Powered by Tapik",
-  domain: "tapik.ph", // placeholder: mock links and emails only
+  domain: "tapik.online", // production domain
   supportEmail: "support@tapik.ph", // placeholder
   adminAppName: "Tapik Studio", // what the admin side is called
   clientAppName: "Tapik", // what clients see in their portal
 } as const;
 
-/** Placeholder production origin: "https://tapik.ph". */
+/** Production origin: "https://tapik.online". */
 export const BRAND_ORIGIN = `https://${BRAND.domain}`;
 
 /**
  * A placeholder link on the product domain, for display in mock emails and
- * previews (`brandUrl("/invite/abc")` → "https://tapik.ph/invite/abc").
+ * previews (`brandUrl("/invite/abc")` → "https://tapik.online/invite/abc").
  * Links the demo has to open stay on the current origin (see publicCardUrl, inviteUrl).
  */
 export function brandUrl(path = "/"): string {

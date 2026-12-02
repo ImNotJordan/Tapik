@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Inbox, LayoutGrid, Library, LogOut, Plus, RotateCcw, QrCode, SlidersHorizontal, Users } from "lucide-react";
+import { BookOpen, ChartColumn, Inbox, LayoutGrid, Library, LogOut, Mail, Plus, RotateCcw, QrCode, SlidersHorizontal, Users } from "lucide-react";
 import { Suspense, useState, type ReactNode } from "react";
 import { resetDemoData, useDB } from "@/lib/services/data";
-import { pendingRequestCount } from "@/lib/services/requests";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { TapikLogo } from "@/components/brand/tapik-logo";
 import { isEmulatorMode, isFirebaseMode, signOutAndGo, useAccountEmail } from "@/lib/services/session";
+import { StudioAlerts, StudioBell, useStudioAlerts } from "./studio-alerts";
 
 const NAV = [
   { href: "/admin", label: "Cards", icon: LayoutGrid, match: (p: string) => p === "/admin" || (p.startsWith("/admin/cards") && !p.startsWith("/admin/cards/new")) },
   { href: "/admin/cards/new", label: "New card", icon: Plus, match: (p: string) => p.startsWith("/admin/cards/new") },
-  { href: "/admin/clients", label: "Clients", icon: Users, match: (p: string) => p.startsWith("/admin/clients") },
-  { href: "/admin/template-requests", label: "Template requests", icon: Inbox, match: (p: string) => p.startsWith("/admin/template-requests"), badge: "requests" as const },
+  { href: "/admin/analytics", label: "Analytics", icon: ChartColumn, match: (p: string) => p.startsWith("/admin/analytics") },
+  { href: "/admin/clients", label: "Clients", icon: Users, match: (p: string) => p.startsWith("/admin/clients"), count: "clients" as const },
+  { href: "/admin/inquiries", label: "Messages", icon: Mail, match: (p: string) => p.startsWith("/admin/inquiries"), alert: "messages" as const },
+  { href: "/admin/template-requests", label: "Template requests", icon: Inbox, match: (p: string) => p.startsWith("/admin/template-requests"), alert: "requests" as const },
   { href: "/admin/templates", label: "Template library", icon: Library, match: (p: string) => p.startsWith("/admin/templates") || p.startsWith("/admin/library") },
   { href: "/admin/settings/templates", label: "Templates & pricing", icon: SlidersHorizontal, match: (p: string) => p.startsWith("/admin/settings") && !p.startsWith("/admin/settings/payment") },
   { href: "/admin/settings/payment", label: "Payment settings", icon: QrCode, match: (p: string) => p.startsWith("/admin/settings/payment") },
@@ -32,10 +34,13 @@ export function StudioShell({ children }: { children: ReactNode }) {
   const endSession = () => void signOutAndGo("/admin/sign-in");
 
   return (
+    <StudioAlerts>
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <aside className="flex shrink-0 flex-col border-b border-studio-line bg-studio-surface lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:border-r lg:border-b-0">
         <div className="flex h-14 items-center justify-between gap-3 px-4 lg:h-16 lg:px-5">
           <TapikLogo app="admin" href="/admin" className="text-studio-ink" />
+          <div className="flex items-center">
+            <StudioBell />
           {isFirebaseMode && (
             <button
               type="button"
@@ -46,6 +51,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
               <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
             </button>
           )}
+          </div>
         </div>
         <Suspense fallback={<StudioNav pathname="" />}>
           <ActiveStudioNav />
@@ -102,6 +108,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
         }
       />
     </div>
+    </StudioAlerts>
   );
 }
 
@@ -110,8 +117,9 @@ function ActiveStudioNav() {
 }
 
 function StudioNav({ pathname }: { pathname: string }) {
+  const { unseen, pending } = useStudioAlerts();
   const { db, hydrated } = useDB();
-  const pending = hydrated ? pendingRequestCount(db) : 0;
+  const clients = hydrated ? db.clients.length : 0;
   return (
     <nav aria-label="Studio" className="flex gap-1 overflow-x-auto px-3 pb-2 after:w-2 after:shrink-0 after:content-[''] lg:flex-col lg:px-3 lg:pt-2 lg:pb-0 lg:after:hidden">
       {NAV.map((n) => {
@@ -128,10 +136,16 @@ function StudioNav({ pathname }: { pathname: string }) {
           >
             <n.icon aria-hidden className="size-[18px]" strokeWidth={1.75} />
             {n.label}
-            {"badge" in n && pending > 0 && (
+            {"count" in n && clients > 0 && (
               <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-studio-action px-1.5 text-2xs font-semibold text-studio-on-action tabular-nums">
-                {pending}
-                <span className="sr-only"> pending</span>
+                {clients}
+                <span className="sr-only"> clients</span>
+              </span>
+            )}
+            {"alert" in n && (n.alert === "messages" ? unseen : pending) > 0 && (
+              <span className={cn("ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-2xs font-semibold tabular-nums", n.alert === "messages" ? "bg-studio-danger text-studio-on-danger" : "bg-studio-action text-studio-on-action")}>
+                {n.alert === "messages" ? unseen : pending}
+                <span className="sr-only">{n.alert === "messages" ? " new messages" : " pending"}</span>
               </span>
             )}
           </Link>

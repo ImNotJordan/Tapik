@@ -6,6 +6,6 @@ export { MESSAGE_LABEL, directionsUrl, generateCalendarFile, generateVCard, geoc
 
 /** Absolute public link for a card (server side: APP_BASE_URL, else the placeholder domain). */
 export function publicCardUrlFor(slug: string): string {
-  const base = (process.env.APP_BASE_URL || "https://tapik.ph").replace(/\/$/, "");
+  const base = (process.env.APP_BASE_URL || "https://tapik.online").replace(/\/$/, "");
   return `${base}/c/${slug}`;
 }

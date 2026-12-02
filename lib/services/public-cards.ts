@@ -40,7 +40,11 @@ async function prime() {
 export async function getCardBySlug(slug: string): Promise<CardBundle | null> {
   if (!isFirebaseMode) return api.getCardBySlug(slug);
   await prime();
-  return (await readPublished(slug)).bundle;
+  const published = await readPublished(slug);
+  if (published.bundle) return published.bundle;
+  // A sample on the landing page that has not been published to Firestore yet.
+  if (published.redirectTo) return null;
+  return api.getCardBySlug(slug);
 }
 
 /** The current link for an old one, if the card was moved. */

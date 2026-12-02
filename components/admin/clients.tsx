@@ -349,7 +349,7 @@ function ClientRow({ db, client, selected, onOpen, menu }: { db: MockDB; client:
               {client.name}
               <span className="sr-only">, open details</span>
             </button>
-            <span className="max-w-[220px] truncate text-2xs text-studio-ink-3">{client.email}</span>
+            <span className="max-w-[220px] truncate text-2xs text-studio-ink-3">{client.email || "No email yet"}</span>
           </span>
         </div>
       </td>

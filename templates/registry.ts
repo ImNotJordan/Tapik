@@ -23,6 +23,7 @@ import { manifest as dalawangWika } from "./dalawang-wika/manifest";
 import { manifest as blueprint } from "./blueprint/manifest";
 import { manifest as prompt } from "./prompt/manifest";
 import { manifest as commit } from "./commit/manifest";
+import { manifest as dmvGates } from "./dmv-gates/manifest";
 
 /**
  * Single source of truth for templates. To add one: create /templates/<id>/
@@ -53,6 +54,7 @@ export const TEMPLATES: TemplateManifest[] = [
   blueprint,
   prompt,
   commit,
+  dmvGates,
 ];
 
 export const DEFAULT_TEMPLATE_ID = keepsake.id;

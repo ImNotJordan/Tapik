@@ -87,7 +87,14 @@ export function bundleFromDB(db: MockDB, cardId: string): CardBundle | null {
   };
 }
 
+/** A published seed card, with its photos, links, and team. */
+export function seedBundle(cardId: string): CardBundle {
+  const bundle = bundleFromDB(createSeedDB(), cardId);
+  if (!bundle) throw new Error(`No seed card ${cardId}`);
+  return bundle;
+}
+
 /** Sample content used by template galleries and the style guide. */
 export function sampleBundle(): CardBundle {
-  return bundleFromDB(createSeedDB(), "card_carmela")!;
+  return seedBundle("card_carmela");
 }

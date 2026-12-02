@@ -49,6 +49,7 @@ import { NotificationBell } from "@/components/portal/notification-bell";
 import { ReviewBanner } from "@/components/portal/review-banner";
 import { PreviewRibbon as RibbonView } from "@/components/templates/preview-ribbon";
 import { CardRenderer } from "@/components/card/card-renderer";
+import { AgreeToCardBanner } from "../assign-client-form";
 import { useCardOps } from "../card-ops";
 import {
   CLIENT_TABS,
@@ -178,9 +179,10 @@ function EditorLayout() {
   }, [client]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-studio-bg">
+    <div className="fixed inset-0 z-20 flex flex-col overflow-hidden bg-studio-bg">
       <TopBar />
       <ReviewRow />
+      <AgreeToCardBanner />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <nav
           aria-label="Editor sections"
@@ -242,9 +244,9 @@ function EditorLayout() {
 
         <section
           aria-label="Live preview"
-          className="hidden min-h-0 min-w-0 flex-1 flex-col bg-studio-sunken lg:flex"
+          className="hidden min-h-0 min-w-0 flex-1 flex-col bg-studio-surface lg:flex"
         >
-          <div className="flex h-12 shrink-0 items-center justify-between gap-3 px-5">
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-studio-line px-5">
             <span className="text-2xs text-studio-ink-3 tabular-nums">
               {DEVICES[device].label}, {DEVICES[device].w} × {DEVICES[device].h}
             </span>
@@ -262,6 +264,7 @@ function EditorLayout() {
             <PreviewRibbon />
             <DevicePreview
               device={device}
+              className="items-center"
               urlLabel={`${BRAND.domain}${publicCardPath(card.slug)}`}
             >
               <CardRenderer

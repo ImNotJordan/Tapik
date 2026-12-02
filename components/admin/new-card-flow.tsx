@@ -1,47 +1,41 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- previews of local uploads (data URLs) */
-import { brandUrl } from "@/lib/brand";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Clock, Gift, Link2, Send, ShieldCheck, Trash2, Wallet, Zap } from "lucide-react";
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { type UploadKind, uploadImage } from "@/lib/services/cards";
-import { type Created, createClientCard } from "@/lib/services/clients";
+import { ArrowLeft, ArrowRight, Check, CircleAlert, Gift, Link2, Trash2, Wallet } from "lucide-react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { type UploadKind, markPublished, publishCard, patchCard, uploadImage } from "@/lib/services/cards";
+import { assignClientToCard } from "@/lib/services/clients";
+import { createCard } from "@/lib/store/actions";
+import { flushDB } from "@/lib/store/db";
 import { useDB } from "@/lib/services/data";
-import { inviteUrl, saveInviteDraft, sendInvite } from "@/lib/services/invites";
 import { pricingOf, toggleFavoriteTemplate } from "@/lib/services/templates";
-import { isEmailEnabled } from "@/lib/services/mode";
 import { sampleBundle } from "@/lib/mock";
-import { PRICING, formatPeso } from "@/lib/pricing";
+import { formatPeso } from "@/lib/pricing";
 import { templatePricing } from "@/lib/entitlements";
-import type { Card, CardBundle, CardPermissions } from "@/lib/types";
-import { cn, uid } from "@/lib/utils";
-import { validateEmail, validatePhone, validateRequired } from "@/lib/validate";
+import type { CardBundle } from "@/lib/types";
+import { cn, publicCardUrl, uid } from "@/lib/utils";
+import { validateEmail, validatePhone } from "@/lib/validate";
 import { Button, LinkButton } from "@/components/ui/button";
 import { DevicePreview } from "@/components/ui/device-preview";
 import { Dropzone, useUploadQueue } from "@/components/ui/dropzone";
-import { Field, Input, Textarea } from "@/components/ui/field";
+import { Field, Input } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { CardRenderer } from "@/components/card/card-renderer";
-import { EmailPreview, InviteEmailBody } from "@/components/email/email-preview";
 import { AccessBadge } from "@/components/templates/access-badge";
-import { Badge } from "@/components/ui/controls";
 import { TemplateBrowser } from "@/components/templates/template-browser";
 import { itemLook, templateItems } from "@/components/templates/template-items";
 import { PageHeader } from "./studio-shell";
 
-type Step = "client" | "template" | "content" | "invite";
+type Step = "template" | "content" | "share";
 const STEPS: { id: Step; label: string }[] = [
-  { id: "client", label: "Client details" },
   { id: "template", label: "Template" },
-  { id: "content", label: "Starter content" },
-  { id: "invite", label: "Invite" },
+  { id: "content", label: "The card" },
+  { id: "share", label: "Share" },
 ];
-const DEFAULT_SUBJECT = "Your digital business card is ready to edit";
-
 /**
- * "New card for client": client details, template, optional starter content,
- * then the invite email. Nothing is created until the last step's action.
+ * Make the card and publish it. The name on the card becomes a client.
+ * Share is the last step: a link they can open.
  */
 export function NewCardFlow() {
   const router = useRouter();
@@ -51,7 +45,8 @@ export function NewCardFlow() {
   const lib = db.library;
   const items = useMemo(() => templateItems(lib).filter((i) => !lib.disabledTemplates.includes(i.manifest.id)), [lib]);
 
-  const initialStep = STEPS.find((s) => s.id === params.get("step"))?.id ?? "client";
+  const asked = params.get("step");
+  const initialStep = STEPS.find((s) => s.id === asked)?.id ?? (asked === "invite" || asked === "client" ? "share" : "template");
   const [step, setStep] = useState<Step>(initialStep);
   const index = STEPS.findIndex((s) => s.id === step);
   const [reached, setReached] = useState(index);
@@ -84,38 +79,23 @@ export function NewCardFlow() {
   }, [db.cards]);
   const usage = useCallback((id: string) => usageMap.get(id) ?? 0, [usageMap]);
 
-  /* Step 1 */
-  const [client, setClient] = useState({ name: "", email: "", phone: "", company: "" });
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [tried, setTried] = useState(false);
-  const checks = {
-    name: validateRequired(client.name, "The client’s name"),
-    email: client.email.trim() ? validateEmail(client.email) : ({ ok: false, message: "Add the client’s email. The invite goes there." } as const),
-    phone: validatePhone(client.phone),
-  };
-  const err = (k: keyof typeof checks) => ((touched[k] || tried) && !checks[k].ok ? (checks[k] as { message: string }).message : null);
-
-  /* Step 3: card fields start from step 1 until the admin edits them. */
+  const [contentTried, setContentTried] = useState(false);
   const [starter, setStarter] = useState<{ title: string; name?: string; phone?: string; email?: string; company?: string }>({ title: "" });
   const [media, setMedia] = useState<{ logoUrl?: string; agentPhotoUrl?: string; backgroundPhotoUrl?: string }>({});
-  const cardName = starter.name ?? client.name;
-  const cardPhone = starter.phone ?? client.phone;
-  const cardEmail = starter.email ?? client.email;
-  const cardCompany = starter.company ?? client.company;
+  const cardName = starter.name ?? "";
+  const cardPhone = starter.phone ?? "";
+  const cardEmail = starter.email ?? "";
+  const cardCompany = starter.company ?? "";
   const cardPhoneCheck = validatePhone(cardPhone);
   const cardEmailCheck = validateEmail(cardEmail);
 
-  /* Step 4 */
-  const [permissions, setPermissions] = useState<CardPermissions>({ clientCanPublish: false, requireReview: true });
-  const [subject, setSubject] = useState(DEFAULT_SUBJECT);
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState<null | "email" | "link" | "draft">(null);
-  const [announce, setAnnounce] = useState("");
-  const created = useRef<Created | null>(null);
-  // Reserved now so photos added in step 3 upload straight into this card's folder.
+  const [making, setMaking] = useState(false);
+  const [view, setView] = useState<{ slug: string } | null>(null);
+  // Reserved now so photos added before the card exists upload into its folder.
   const [newCardId] = useState(() => uid("card"));
 
   const go = (next: Step) => {
+    if (view && next !== "share") return;
     const i = STEPS.findIndex((s) => s.id === next);
     setStep(next);
     setReached((r) => Math.max(r, i));
@@ -123,111 +103,79 @@ export function NewCardFlow() {
   };
 
   const next = () => {
-    if (step === "client") {
-      setTried(true);
-      const first = (["name", "email", "phone"] as const).find((k) => !checks[k].ok);
-      if (first) {
-        document.getElementById(`nc-${first}`)?.focus();
-        return;
-      }
-      if (checks.phone.ok && checks.phone.value) setClient((c) => ({ ...c, phone: (checks.phone as { value: string }).value }));
-      go("template");
-    } else if (step === "template") {
+    if (step === "template") {
       if (paid && !unlock.mode) {
         setUnlockTried(true);
         requestAnimationFrame(() => document.getElementById("nc-unlock-now")?.focus());
         return;
       }
       go("content");
-    }
-    else if (step === "content") {
+    } else if (step === "content") {
+      setContentTried(true);
       if (!cardName.trim()) return document.getElementById("nc-card-name")?.focus();
       if (!cardPhoneCheck.ok) return document.getElementById("nc-card-phone")?.focus();
       if (!cardEmailCheck.ok) return document.getElementById("nc-card-email")?.focus();
-      go("invite");
+      go("share");
     }
   };
 
   const back = () => index > 0 && go(STEPS[index - 1].id);
 
-  /** Creates the client, card and draft invite once (with "Unlock now" if chosen); later actions reuse them. */
-  const ensureCreated = async (): Promise<Created | null> => {
-    if (created.current) return created.current;
-    // Card fields the admin changed in step 3 (they start as the client's details).
-    const cardPatch: Partial<Pick<Card, "name" | "phone" | "email" | "company">> = {};
-    if (cardName.trim() && cardName.trim() !== client.name.trim()) cardPatch.name = cardName.trim();
-    if (starter.phone !== undefined) cardPatch.phone = cardPhoneCheck.ok ? cardPhoneCheck.value || undefined : undefined;
-    if (starter.email !== undefined) cardPatch.email = cardEmailCheck.ok ? cardEmailCheck.value || undefined : undefined;
-    if (starter.company !== undefined) cardPatch.company = cardCompany.trim() || undefined;
-    const res = await createClientCard({
-      client: {
-        name: client.name.trim(),
-        email: (checks.email as { value: string }).value ?? client.email.trim(),
-        phone: checks.phone.ok ? checks.phone.value || undefined : undefined,
-        company: client.company.trim() || undefined,
-      },
+  /** Publish the card and add it to Clients. Share ends the new-card process. */
+  const createViewable = async () => {
+    if (view || making) return;
+    if (!cardName.trim() || !cardPhoneCheck.ok || !cardEmailCheck.ok) {
+      setContentTried(true);
+      go("content");
+      return;
+    }
+    setMaking(true);
+    const card = createCard({
+      id: newCardId,
       look,
-      starter: { title: starter.title.trim() || undefined, ...media },
-      permissions,
-      cardId: newCardId,
-      cardPatch,
-      unlock:
-        paid && unlock.mode === "unlock"
-          ? { templateId: item.manifest.id, paid: unlock.how === "paid", reference: unlock.how === "paid" ? unlock.reference : undefined, reason: unlock.how === "paid" ? undefined : unlock.reason }
-          : undefined,
-      invite: { subject, message },
+      name: cardName.trim(),
+      title: starter.title.trim() || undefined,
+      phone: cardPhoneCheck.value || undefined,
+      email: cardEmailCheck.value || undefined,
     });
-    if (!res.ok) {
-      toast.error("The card wasn’t created", { description: res.error });
-      return null;
-    }
-    if (res.data.unlockError) {
-      toast.error(`${item.name} wasn’t unlocked`, { description: `${res.data.unlockError} The card was created; unlock it from the card’s Design tab.` });
-    }
-    created.current = res.data;
-    return created.current;
-  };
-
-  const finish = async (mode: "email" | "link" | "draft") => {
-    setBusy(mode);
-    const made = await ensureCreated();
-    if (!made) {
-      setBusy(null);
+    patchCard(card.id, {
+      ...(cardCompany.trim() ? { company: cardCompany.trim() } : {}),
+      ...(media.agentPhotoUrl ? { agentPhotoUrl: media.agentPhotoUrl } : {}),
+      ...(media.backgroundPhotoUrl ? { backgroundPhotoUrl: media.backgroundPhotoUrl } : {}),
+      ...(media.logoUrl ? { logoUrl: media.logoUrl } : {}),
+    });
+    const saved = await flushDB();
+    if (!saved.ok) {
+      setMaking(false);
+      toast.error("The card wasn’t created", { description: saved.error });
       return;
     }
-    const c = { id: made.clientId, name: made.clientName, email: made.clientEmail };
-    if (mode === "draft") {
-      saveInviteDraft(made.inviteId, subject, message);
-      toast.success("Saved as a draft invite", { description: `${c.name}’s card is ready. Send the invite from Clients when you’re ready.` });
-      router.push(`/admin/clients?client=${c.id}`);
+    const pub = await publishCard(card.id);
+    if (!pub.ok) {
+      setMaking(false);
+      toast.error("The card was saved, but it isn’t public yet", { description: `${pub.error} Open it from Cards and publish it.` });
+      router.push(`/admin/cards/${card.id}`);
       return;
     }
-    setAnnounce(mode === "email" ? "Sending the invite" : "Creating the link");
-    const res = await sendInvite(made.inviteId, { subject, message, channel: mode });
-    if (!res.ok) {
-      setBusy(null);
-      setAnnounce("");
-      toast.error(mode === "email" ? "The invite wasn’t sent" : "The link couldn’t be created", { description: res.error });
+    markPublished(card.id, pub.data.publishedAt);
+    const assigned = await assignClientToCard({
+      cardId: card.id,
+      client: {
+        name: cardName.trim(),
+        email: cardEmailCheck.value || "",
+        phone: cardPhoneCheck.value || undefined,
+        company: cardCompany.trim() || undefined,
+      },
+      permissions: { clientCanPublish: false, requireReview: true },
+      unlock: paid && unlock.mode === "unlock" ? { paid: unlock.how === "paid", reference: unlock.how === "paid" ? unlock.reference : undefined, reason: unlock.how === "comp" ? unlock.reason : undefined } : undefined,
+    });
+    setView({ slug: pub.data.slug || card.slug });
+    setMaking(false);
+    if (!assigned.ok) {
+      toast.error("The card is live, but it isn’t in Clients yet", { description: assigned.error });
       return;
     }
-    if (mode === "email") {
-      setAnnounce(`Invite sent to ${c.email}`);
-      toast.success("Invite sent", { description: `${c.name} gets an email at ${c.email}. The link works for ${PRICING.inviteValidDays} days.` });
-    } else {
-      const url = inviteUrl(res.data.token);
-      let copied = false;
-      try {
-        await navigator.clipboard.writeText(url);
-        copied = true;
-      } catch {
-        /* clipboard blocked: the link is still on the client's page */
-      }
-      setAnnounce(copied ? "Invite link copied" : "Invite link created");
-      toast.success(copied ? "Invite link copied" : "Invite link created", {
-        description: copied ? `Paste it in Viber, Messenger or a text to ${c.name}. It works for ${PRICING.inviteValidDays} days.` : "Copy it from the client’s details.",
-      });
-    }
-    router.push(`/admin/clients?client=${c.id}`);
+    toast.success("This card is in Clients", { description: "Send them the link so they can look at it." });
   };
 
   /* Preview of the card as it will be created */
@@ -243,7 +191,7 @@ export function NewCardFlow() {
         ...base.card,
         ...look,
         sectionOrder: item.manifest.defaultSectionOrder,
-        name: cardName.trim() || "Client name",
+        name: cardName.trim() || "Name on the card",
         title: starter.title.trim() || undefined,
         company: cardCompany.trim() || undefined,
         credential: undefined,
@@ -261,69 +209,15 @@ export function NewCardFlow() {
     };
   })();
 
-  const [expires] = useState(() => new Date(Date.now() + PRICING.inviteValidDays * 86_400_000).toISOString());
-
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 py-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-28">
-      <PageHeader title="New card for a client" description="Set up the card, then invite the client to finish it themselves." actions={<LinkButton href="/admin">Cancel</LinkButton>} />
+      <PageHeader title="New card" description="Make the card, publish it, and it shows up in Clients." actions={<LinkButton href="/admin">Cancel</LinkButton>} />
 
       <Stepper index={index} reached={reached} onGo={go} />
-
-      <p aria-live="polite" className="sr-only">
-        {announce}
-      </p>
 
       <h2 id="step-heading" tabIndex={-1} className="text-lg font-semibold tracking-[-0.01em] focus:outline-none">
         {STEPS[index].label}
       </h2>
-
-      {step === "client" && (
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            next();
-          }}
-          className="flex max-w-xl flex-col gap-5 rounded-2xl border border-studio-line bg-studio-surface p-5 sm:p-6"
-        >
-          <p className="text-sm text-studio-ink-2">Who is this card for? The invite goes to their email; nothing is sent until the last step.</p>
-          <Field id="nc-name" label="Client’s full name" error={err("name")}>
-            {(p) => (
-              <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} autoComplete="off" value={client.name} onChange={(e) => setClient({ ...client, name: e.target.value })} onBlur={() => setTouched({ ...touched, name: true })} placeholder="e.g. Carmela Reyes-Tan" />
-            )}
-          </Field>
-          <Field id="nc-email" label="Email" error={err("email")} hint="The invite link is sent here. It’s also how they sign in.">
-            {(p) => (
-              <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} type="email" autoComplete="off" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} onBlur={() => setTouched({ ...touched, email: true })} placeholder="name@company.ph" />
-            )}
-          </Field>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="nc-phone" label="Mobile number" optional error={err("phone")}>
-              {(p) => (
-                <Input
-                  id={p.id}
-                  aria-describedby={p.describedBy}
-                  invalid={p.invalid}
-                  inputMode="tel"
-                  autoComplete="off"
-                  value={client.phone}
-                  onChange={(e) => setClient({ ...client, phone: e.target.value })}
-                  onBlur={() => {
-                    setTouched({ ...touched, phone: true });
-                    if (checks.phone.ok && checks.phone.value) setClient((c) => ({ ...c, phone: (checks.phone as { value: string }).value }));
-                  }}
-                  placeholder="0917 555 0142"
-                  className="tabular-nums"
-                />
-              )}
-            </Field>
-            <Field id="nc-company" label="Company" optional>
-              {(p) => <Input id={p.id} autoComplete="off" value={client.company} onChange={(e) => setClient({ ...client, company: e.target.value })} placeholder="e.g. Tan & Ocampo Realty" />}
-            </Field>
-          </div>
-          <button type="submit" hidden />
-        </form>
-      )}
 
       {step === "template" && (
         <div className="flex flex-col gap-4">
@@ -338,9 +232,9 @@ export function NewCardFlow() {
       {step === "content" && (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5 rounded-2xl border border-studio-line bg-studio-surface p-5 sm:p-6">
-            <p className="text-sm text-studio-ink-2">Optional. Anything you leave empty, {client.name.trim().split(" ")[0] || "the client"} can fill in from their portal.</p>
-            <Field id="nc-card-name" label="Name on the card" error={cardName.trim() ? null : "The card needs a name."}>
-              {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={cardName} onChange={(e) => setStarter({ ...starter, name: e.target.value })} />}
+            <p className="text-sm text-studio-ink-2">The name on the card is the client’s name in Clients. Email and mobile here are optional.</p>
+            <Field id="nc-card-name" label="Name on the card" error={contentTried && !cardName.trim() ? "The card needs a name." : null}>
+              {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={cardName} onChange={(e) => setStarter({ ...starter, name: e.target.value })} placeholder="The name people will see" />}
             </Field>
             <Field id="nc-title" label="Title or position" optional>
               {(p) => <Input id={p.id} value={starter.title} onChange={(e) => setStarter({ ...starter, title: e.target.value })} placeholder="e.g. Licensed Real Estate Broker" />}
@@ -376,86 +270,48 @@ export function NewCardFlow() {
         </div>
       )}
 
-      {step === "invite" && (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
-          <div className="flex flex-col gap-6">
-            <TemplateSummary name={item.name} defaultName={defaultItem.name} price={itemPrice.price ?? 0} paid={paid} isDefault={!!itemPrice.isDefault} choice={unlock} onChange={() => go("template")} />
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className="pb-2.5 text-sm font-semibold">When {client.name.trim().split(" ")[0] || "the client"} edits the card</legend>
-              <PermissionOption
-                checked={permissions.requireReview}
-                onSelect={() => setPermissions({ clientCanPublish: false, requireReview: true })}
-                icon={<ShieldCheck aria-hidden className="size-5" />}
-                title="Changes need my review"
-                body="Edits are saved as a draft. You approve them before they go live."
-              />
-              <PermissionOption
-                checked={permissions.clientCanPublish}
-                onSelect={() => setPermissions({ clientCanPublish: true, requireReview: false })}
-                icon={<Zap aria-hidden className="size-5" />}
-                title="Client can publish changes directly"
-                body="Edits go live when they press Publish. You can change this later."
-              />
-            </fieldset>
-
-            <div className="flex flex-col gap-4 border-t border-studio-line pt-6">
-              <Field label="Subject" error={subject.trim() ? null : "Add a subject so the email isn’t mistaken for spam."}>
-                {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} />}
-              </Field>
-              <Field label="Personal message" optional hint="Shown above the button, in your words." counter={{ value: message.length, max: 500 }}>
-                {(p) => <Textarea id={p.id} aria-describedby={p.describedBy} rows={4} value={message} onChange={(e) => setMessage(e.target.value.slice(0, 500))} placeholder={`e.g. Hi ${client.name.trim().split(" ")[0] || "there"}! Your card is set up. Add your photo and socials whenever you’re ready.`} />}
-              </Field>
+      {step === "share" && (
+        <div className="flex max-w-xl flex-col gap-6">
+          {!view ? (
+            <div className="flex flex-col gap-4 rounded-2xl border border-studio-line bg-studio-surface p-5 sm:p-6">
+              <p className="text-sm text-studio-ink-2">Create the card and publish it. It is added to Clients, and you get a link they can open.</p>
+              <Button variant="primary" size="lg" loading={making} disabled={making} onClick={() => void createViewable()}>
+                {making ? "Creating the card" : "Create the card"}
+              </Button>
             </div>
-
-            <div className="flex flex-col gap-2 border-t border-studio-line pt-6">
-              {isEmailEnabled ? (
-                <>
-                  <Button variant="primary" size="lg" loading={busy === "email"} disabled={!!busy || !subject.trim()} onClick={() => finish("email")} icon={<Send aria-hidden className="size-4" />}>
-                    {busy === "email" ? "Sending invite" : "Send invite"}
-                  </Button>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button size="lg" loading={busy === "link"} disabled={!!busy} onClick={() => finish("link")} icon={<Link2 aria-hidden className="size-4" />}>
-                      Copy link instead
-                    </Button>
-                    <Button size="lg" loading={busy === "draft"} disabled={!!busy} onClick={() => finish("draft")} icon={<Clock aria-hidden className="size-4" />}>
-                      Send later
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Button variant="primary" size="lg" loading={busy === "link"} disabled={!!busy} onClick={() => finish("link")} icon={<Link2 aria-hidden className="size-4" />}>
-                    {busy === "link" ? "Creating the link" : "Copy invite link"}
-                  </Button>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <Button size="lg" disabled aria-describedby="email-soon" icon={<Send aria-hidden className="size-4" />} className="justify-center">
-                      <span className="flex items-center gap-2">
-                        Send by email
-                        <Badge tone="neutral" className="h-5 px-1.5">Coming soon</Badge>
-                      </span>
-                    </Button>
-                    <Button size="lg" loading={busy === "draft"} disabled={!!busy} onClick={() => finish("draft")} icon={<Clock aria-hidden className="size-4" />}>
-                      Send later
-                    </Button>
-                  </div>
-                </>
-              )}
-              <p id="email-soon" className="text-2xs text-studio-ink-3">
-                {isEmailEnabled
-                  ? `“Send later” keeps the invite as a draft in Clients. The link is unique to this client and works for ${PRICING.inviteValidDays} days.`
-                  : `Sending invites by email is coming soon. For now, copy the link and send it by Viber, Messenger or text. It’s unique to this client and works for ${PRICING.inviteValidDays} days. “Send later” keeps the invite as a draft in Clients.`}
-              </p>
+          ) : (
+            <div className="flex flex-col gap-3 rounded-2xl border border-studio-line bg-studio-surface p-5 sm:p-6">
+              <p className="text-sm font-semibold">This card is in Clients</p>
+              <p className="text-sm text-studio-ink-2">Send this link so they can look at it. The new card is finished.</p>
+              <p className="truncate rounded-lg bg-studio-sunken px-3 py-2 text-sm tabular-nums">{publicCardUrl(view.slug).replace(/^https?:\/\//, "")}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    const url = publicCardUrl(view.slug);
+                    void navigator.clipboard.writeText(url).then(
+                      () => toast.success("Link copied"),
+                      () => toast.error("Couldn’t copy the link", { description: url }),
+                    );
+                  }}
+                  icon={<Link2 aria-hidden className="size-4" />}
+                >
+                  Copy view link
+                </Button>
+                <LinkButton href={`/c/${view.slug}`} target="_blank" size="lg">
+                  Open the card
+                </LinkButton>
+                <LinkButton href="/admin/clients" size="lg">
+                  Open Clients
+                </LinkButton>
+              </div>
             </div>
-          </div>
-
-          <EmailPreview to={{ name: client.name.trim() || "Client", email: client.email.trim() || "client@email.ph" }} subject={subject}>
-            <InviteEmailBody clientName={client.name.trim() || "there"} message={message} link={brandUrl("/invite/•••••••")} expiresAt={expires} />
-          </EmailPreview>
+          )}
         </div>
       )}
 
       {/* Back / Next */}
-      {step !== "invite" ? (
+      {step !== "share" ? (
         <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-studio-line bg-studio-bg/95 px-4 py-3 backdrop-blur sm:px-6 lg:left-60 lg:px-10">
           {index > 0 ? (
             <Button size="lg" onClick={back} icon={<ArrowLeft aria-hidden className="size-4" />}>
@@ -480,14 +336,14 @@ export function NewCardFlow() {
               </p>
             )}
             <Button variant="primary" size="lg" onClick={next} disabled={step === "template" && !hydrated}>
-              {step === "template" ? "Use this template" : step === "content" ? "Next: invite" : "Next"}
+              {step === "template" ? "Use this template" : "Next: share the card"}
               <ArrowRight aria-hidden className="size-4" />
             </Button>
           </div>
         </div>
       ) : (
         <div>
-          <Button size="lg" onClick={back} disabled={!!busy} icon={<ArrowLeft aria-hidden className="size-4" />}>
+          <Button size="lg" onClick={back} disabled={!!view} icon={<ArrowLeft aria-hidden className="size-4" />}>
             Back
           </Button>
         </div>
@@ -572,28 +428,6 @@ function SmallChoice({ checked, onSelect, icon, label }: { checked: boolean; onS
   );
 }
 
-/** Step 4: what the card starts on, and how a paid template was handled. */
-function TemplateSummary({ name, defaultName, price, paid, isDefault, choice, onChange }: { name: string; defaultName: string; price: number; paid: boolean; isDefault: boolean; choice: UnlockChoice; onChange: () => void }) {
-  const line = !paid
-    ? `${name} · ${isDefault ? "Free · Default" : "Free"}`
-    : choice.mode === "default"
-      ? `${defaultName} (Default, free). The client can request ${name} later.`
-      : choice.how === "paid"
-        ? `${name} · ${formatPeso(price)}, unlocked now, paid upfront${choice.reference.trim() ? ` (ref. ${choice.reference.trim()})` : ""}`
-        : `${name} · unlocked now, comped${choice.reason.trim() ? `: ${choice.reason.trim()}` : ""}`;
-  return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-studio-line bg-studio-surface px-4 py-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-2xs font-semibold text-studio-ink-3">Template</p>
-        <p className="text-sm [overflow-wrap:anywhere]">{line}</p>
-      </div>
-      <Button variant="ghost" size="sm" onClick={onChange} className="h-11 shrink-0" aria-label="Change template">
-        Change
-      </Button>
-    </div>
-  );
-}
-
 function Stepper({ index, reached, onGo }: { index: number; reached: number; onGo: (s: Step) => void }) {
   return (
     <nav aria-label="Progress" className="flex flex-col gap-3">
@@ -638,27 +472,6 @@ function Stepper({ index, reached, onGo }: { index: number; reached: number; onG
         })}
       </ol>
     </nav>
-  );
-}
-
-function PermissionOption({ checked, onSelect, icon, title, body }: { checked: boolean; onSelect: () => void; icon: ReactNode; title: string; body: string }) {
-  return (
-    <label
-      className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-xl border bg-studio-surface p-4 transition-[border-color,box-shadow] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-studio-focus",
-        checked ? "border-studio-action shadow-[0_0_0_1px_var(--studio-action)]" : "border-studio-line hover:border-studio-line-strong",
-      )}
-    >
-      <input type="radio" name="nc-permission" checked={checked} onChange={onSelect} className="sr-only" />
-      <span className={cn("mt-0.5 shrink-0", checked ? "text-studio-action-ink" : "text-studio-ink-3")}>{icon}</span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm font-semibold">{title}</span>
-        <span className="text-2xs text-studio-ink-3">{body}</span>
-      </span>
-      <span aria-hidden className={cn("mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border-2", checked ? "border-studio-action" : "border-studio-line-strong")}>
-        {checked && <span className="size-2.5 rounded-full bg-studio-action" />}
-      </span>
-    </label>
   );
 }
 

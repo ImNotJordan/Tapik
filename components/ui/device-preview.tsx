@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
 export type Device = "phone" | "tablet" | "desktop";
@@ -34,7 +34,9 @@ export function DevicePreview({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const sizer = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const scaleRef = useRef(1);
   const d = DEVICES[device];
   const bezel = device === "phone" ? 10 : device === "tablet" ? 14 : 0;
   const chrome = device === "desktop" ? 36 : 0;
@@ -44,11 +46,26 @@ export function DevicePreview({
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    const paint = (next: number) => {
+      scaleRef.current = next;
+      const box = sizer.current;
+      const shell = frame.current;
+      if (!box || !shell) return;
+      box.style.width = `${outerW * next}px`;
+      box.style.height = `${outerH * next}px`;
+      shell.style.transform = `scale(${next})`;
+    };
+    const measure = (width: number, height: number) => {
+      if (width < 1 || height < 1) return;
+      const next = Math.min(1, width / outerW, height / outerH);
+      if (Math.abs(next - scaleRef.current) < 0.0005) return;
+      paint(next);
+    };
     const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setScale(Math.min(1, width / outerW, height / outerH));
+      measure(entry.contentRect.width, entry.contentRect.height);
     });
     ro.observe(el);
+    measure(el.clientWidth, el.clientHeight);
     return () => ro.disconnect();
   }, [outerW, outerH]);
 
@@ -58,15 +75,16 @@ export function DevicePreview({
 
   return (
     <div ref={host} className={cn("relative flex min-h-0 w-full flex-1 items-start justify-center", className)}>
-      <div style={{ width: outerW * scale, height: outerH * scale }} className="shrink-0">
+      <div ref={sizer} style={{ width: outerW * scaleRef.current, height: outerH * scaleRef.current }} className="shrink-0">
         <div
+          ref={frame}
           className={cn(
             "origin-top-left overflow-hidden bg-[#111412]",
             device === "phone" && "rounded-[52px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.35)]",
             device === "tablet" && "rounded-[36px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.3)]",
             device === "desktop" && "rounded-xl border border-studio-line-strong shadow-[0_24px_48px_-16px_rgb(0_0_0/0.25)]",
           )}
-          style={{ width: outerW, height: outerH, transform: `scale(${scale})`, padding: bezel }}
+          style={{ width: outerW, height: outerH, transform: `scale(${scaleRef.current})`, padding: bezel }}
         >
           {device === "desktop" && (
             <div className="flex h-9 items-center gap-3 bg-studio-raised px-3">
