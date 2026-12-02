@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChartColumn, Inbox, LayoutGrid, Library, LogOut, Mail, Plus, RotateCcw, QrCode, SlidersHorizontal, Users } from "lucide-react";
+import { BookOpen, ChartColumn, Handshake, Inbox, LayoutGrid, Library, LogOut, Mail, Plus, RotateCcw, QrCode, SlidersHorizontal, Users } from "lucide-react";
 import { Suspense, useState, type ReactNode } from "react";
 import { resetDemoData, useDB } from "@/lib/services/data";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/admin", label: "Cards", icon: LayoutGrid, match: (p: string) => p === "/admin" || (p.startsWith("/admin/cards") && !p.startsWith("/admin/cards/new")) },
   { href: "/admin/cards/new", label: "New card", icon: Plus, match: (p: string) => p.startsWith("/admin/cards/new") },
   { href: "/admin/analytics", label: "Analytics", icon: ChartColumn, match: (p: string) => p.startsWith("/admin/analytics") },
+  { href: "/admin/sales", label: "Sales", icon: Handshake, match: (p: string) => p.startsWith("/admin/sales") },
   { href: "/admin/clients", label: "Clients", icon: Users, match: (p: string) => p.startsWith("/admin/clients"), count: "clients" as const },
   { href: "/admin/inquiries", label: "Messages", icon: Mail, match: (p: string) => p.startsWith("/admin/inquiries"), alert: "messages" as const },
   { href: "/admin/template-requests", label: "Template requests", icon: Inbox, match: (p: string) => p.startsWith("/admin/template-requests"), alert: "requests" as const },

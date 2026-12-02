@@ -25,6 +25,7 @@
  *   mail/{id}                         Outgoing email queue (functions send it; the inquiries API writes message alerts)
  *   nfcTags/{tagId} nfcBatches/{id}   NFC tags (phase 8)
  *   metricsDaily/{id} errorGroups/{id} Speed and error telemetry (lib/telemetry.ts); Admin SDK only, no client access
+ *   prospects/{id} salesSuppressions/{id} settings/sales   Sales outreach (lib/sales/store.ts); Admin SDK only
  */
 
 export const COL = {
@@ -53,9 +54,13 @@ export const COL = {
   metricsDaily: "metricsDaily",
   /** errorGroups/{day}__{hash}: one row per distinct error per day, with a count. Server only. */
   errorGroups: "errorGroups",
+  /** prospects/{id}: Sales outreach (lib/sales). Server only, through /api/sales. */
+  prospects: "prospects",
+  /** salesSuppressions/{sha256(email)}: "Do not contact". The send route refuses these addresses. Server only. */
+  salesSuppressions: "salesSuppressions",
 } as const;
 
-export const SETTINGS = { pricing: "pricing", library: "library", app: "app", private: "private", payment: "payment" } as const;
+export const SETTINGS = { pricing: "pricing", library: "library", app: "app", private: "private", payment: "payment", sales: "sales" } as const;
 
 /** Card subcollections, in the order a bundle is assembled. */
 export const CARD_SUBCOLLECTIONS = [COL.socials, COL.photos, COL.orgMembers, COL.changeLog] as const;
