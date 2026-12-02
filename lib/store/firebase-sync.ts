@@ -22,6 +22,7 @@ import type { MockDB } from "@/lib/mock";
 import type { AlbumPhoto, Card, CardBundle, ChangeLog, Client, ClientNotification, Invite, LibrarySettings, OrgChart, OrgMember, PricingOverrides, SocialLink, TemplateRequest } from "@/lib/types";
 import { COL, SETTINGS, decode, encode } from "@/lib/firebase/model";
 import { bundleFromDB } from "@/lib/mock";
+import { reportError } from "@/lib/telemetry-client";
 
 /* ------------------------------------------------------------------ state */
 
@@ -385,6 +386,8 @@ export function flush(): Promise<SyncResult> {
       }
       // Refused: roll back exactly what this flush carried (dropping `inflight`); newer edits stay pending.
       const message = friendly(e);
+      // Analytics → Health: refused saves are a sign of a rules or permissions problem.
+      reportError(`Save refused: ${(e as { code?: string }).code ?? "unknown"}`, "sync");
       errorListeners.forEach((l) => l(message));
       return { ok: false, error: message };
     })

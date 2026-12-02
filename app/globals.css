@@ -34,6 +34,10 @@
   --studio-success-soft: #e3f0e5;
   --studio-focus: #1e5c45;
   --studio-scrim: rgb(20 24 21 / 0.48);
+  /* Analytics ratings (good / needs work / poor). Same in light and dark; always shown with a text label. */
+  --studio-rate-good: #0aac23;
+  --studio-rate-ni: #fbb315;
+  --studio-rate-poor: #dc3c3d;
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -107,6 +111,9 @@
   --color-studio-success: var(--studio-success);
   --color-studio-success-soft: var(--studio-success-soft);
   --color-studio-focus: var(--studio-focus);
+  --color-studio-rate-good: var(--studio-rate-good);
+  --color-studio-rate-ni: var(--studio-rate-ni);
+  --color-studio-rate-poor: var(--studio-rate-poor);
 
   --color-c-bg: var(--c-bg);
   --color-c-on-bg: var(--c-on-bg);

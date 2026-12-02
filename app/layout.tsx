@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { TelemetryReporter } from "@/components/telemetry/telemetry-reporter";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BRAND } from "@/lib/brand";
 import { fontVariables } from "./fonts";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={fontVariables}>
       <body className="min-h-dvh">
         <TooltipProvider>{children}</TooltipProvider>
+        <TelemetryReporter />
       </body>
     </html>
   );

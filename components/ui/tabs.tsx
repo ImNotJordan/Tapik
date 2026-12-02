@@ -19,12 +19,12 @@ export function Tabs({
 }) {
   return (
     <T.Root value={value} onValueChange={onValueChange} className={cn("flex flex-col gap-5", className)}>
-      <T.List aria-label={label} className="flex gap-1 overflow-x-auto border-b border-studio-line">
+      <T.List aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--studio-line)]">
         {tabs.map((t) => (
           <T.Trigger
             key={t.value}
             value={t.value}
-            className="relative -mb-px h-10 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-sm font-medium text-studio-ink-3 transition-colors hover:text-studio-ink data-[state=active]:border-studio-action data-[state=active]:font-semibold data-[state=active]:text-studio-ink"
+            className="relative h-10 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-sm font-medium text-studio-ink-3 transition-colors hover:text-studio-ink data-[state=active]:border-studio-action data-[state=active]:font-semibold data-[state=active]:text-studio-ink"
           >
             {t.label}
           </T.Trigger>
