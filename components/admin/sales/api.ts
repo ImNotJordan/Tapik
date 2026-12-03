@@ -1,6 +1,6 @@
 "use client";
 
-import type { Prospect, SalesOverview, SenderDetails } from "@/lib/sales/shared";
+import type { BusinessDetails, Prospect, SalesOverview, SearchHit, SenderDetails } from "@/lib/sales/shared";
 
 /** JSON request to /api/sales; throws the server's own message on failure. */
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -26,8 +26,9 @@ export const salesApi = {
     call<{ prospect: Prospect }>(`/api/sales/prospects/${encodeURIComponent(id)}`, json("PATCH", patch)),
   markSent: (ids: string[]) => call<{ prospects: Prospect[] }>("/api/sales/prospects/mark-sent", json("POST", { ids })),
   saveSender: (sender: SenderDetails) => call<{ sender: SenderDetails }>("/api/sales/sender", json("PUT", sender)),
-  extract: (text: string) =>
-    call<{ businesses: Omit<Prospect, "id" | "status" | "subject" | "body" | "notes" | "createdAt" | "updatedAt">[] }>("/api/sales/extract", json("POST", { text })),
+  extract: (text: string) => call<{ businesses: BusinessDetails[] }>("/api/sales/extract", json("POST", { text })),
+  search: (query: string, count: number, signal: AbortSignal) =>
+    call<{ businesses: SearchHit[]; searches: number; pages: number }>("/api/sales/search", json("POST", { query, count }, signal)),
   pitches: (ids: string[], signal: AbortSignal) =>
     call<{ written: Prospect[]; errors: { id: string; error: string }[] }>("/api/sales/pitches", json("POST", { ids }, signal)),
   send: (id: string, subject: string, body: string) => call<{ prospect: Prospect }>("/api/sales/send", json("POST", { id, subject, body })),

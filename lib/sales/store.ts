@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
 import { COL, SETTINGS, decode } from "@/lib/firebase/model";
 import type { z } from "zod";
-import { CONTACTED, EMPTY_SENDER, senderInput, validEmail, type importRow, type Prospect, type SenderDetails, type Stage } from "./shared";
+import { CONTACTED, EMPTY_SENDER, fixLinks, senderInput, validEmail, type importRow, type Prospect, type SenderDetails, type Stage } from "./shared";
 
 async function db(): Promise<Firestore> {
   const { adminDb } = await import("@/lib/firebase/admin");
@@ -53,8 +53,37 @@ async function fresh(fs: Firestore, ids: string[]): Promise<Prospect[]> {
 /* ---------------------------------------------------------------- reads */
 
 export async function listProspects(): Promise<Prospect[]> {
-  const snap = await prospects(await db()).limit(5000).get();
-  return snap.docs.map(toProspect).sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+  const fs = await db();
+  const snap = await prospects(fs).limit(5000).get();
+  const list = snap.docs.map(toProspect);
+
+  // Drafts written before the domain switch link to tapik.vercel.app: point them at tapik.online.
+  // Only unsent drafts; what was already sent stays a true record. Runs once per draft.
+  const stale = list.filter((p) => !CONTACTED.includes(p.status) && (fixLinks(p.subject) !== p.subject || fixLinks(p.body) !== p.body));
+  if (stale.length) {
+    const batch = fs.batch();
+    for (const p of stale) {
+      p.subject = fixLinks(p.subject);
+      p.body = fixLinks(p.body);
+      batch.update(prospects(fs).doc(p.id), { subject: p.subject, body: p.body, linksFixedAt: new Date() });
+    }
+    await batch.commit();
+  }
+  return list.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+}
+
+/** Names and emails already in the list, so a web search can skip and flag them. */
+export async function knownBusinesses(): Promise<{ names: string[]; emails: Set<string> }> {
+  const snap = await prospects(await db()).select("name", "email").limit(5000).get();
+  const names: string[] = [];
+  const emails = new Set<string>();
+  for (const d of snap.docs) {
+    const name = String(d.get("name") ?? "").trim();
+    const email = String(d.get("email") ?? "").trim().toLowerCase();
+    if (name) names.push(name);
+    if (email) emails.add(email);
+  }
+  return { names, emails };
 }
 
 export async function getProspects(ids: string[]): Promise<Prospect[]> {

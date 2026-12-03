@@ -20,6 +20,7 @@ import {
   canApprove,
   gmailUrl,
   mailMergeCsv,
+  nameKey,
   validEmail,
   type Prospect,
   type SalesOverview,
@@ -102,7 +103,7 @@ export function Sales() {
   const exportable = selected.filter((p) => p.body && validEmail(p.email) && p.status !== "no");
   const waiting = count("drafted");
   const allShown = visible.length > 0 && visible.every((p) => sel.has(p.id));
-  const known = useMemo(() => new Set(prospects.map((p) => p.email).filter(Boolean)), [prospects]);
+  const known = useMemo(() => ({ emails: new Set(prospects.map((p) => p.email).filter(Boolean)), names: new Set(prospects.map((p) => nameKey(p.name))) }), [prospects]);
 
   const value = (p: Prospect, f: Field) => edits[p.id]?.[f] ?? p[f];
 
@@ -398,7 +399,7 @@ export function Sales() {
             ) : !prospects.length ? (
               <div className="px-5 py-9 text-sm text-studio-ink-3">
                 <p className="mb-1 font-semibold text-studio-ink">No prospects yet.</p>
-                Use Add prospects to paste business listings, or import a file.
+                Use Add prospects to have Claude search the web, paste business listings, or import a file.
               </div>
             ) : !visible.length ? (
               <p className="px-5 py-9 text-sm text-studio-ink-3">Nothing matches this search or filter.</p>

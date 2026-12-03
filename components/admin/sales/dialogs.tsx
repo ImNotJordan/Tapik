@@ -1,14 +1,31 @@
 "use client";
 
-import { FileUp } from "lucide-react";
-import { useRef, useState } from "react";
-import { TONES, TONE_LABEL, validEmail, type Prospect, type SenderDetails, type Tone } from "@/lib/sales/shared";
+import { ExternalLink, FileUp, Search, TriangleAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { SEARCH_COUNTS, TONES, TONE_LABEL, nameKey, validEmail, type BusinessDetails, type Prospect, type SenderDetails, type Tone } from "@/lib/sales/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Tabs } from "@/components/ui/tabs";
 import { salesApi } from "./api";
 
-type Found = Awaited<ReturnType<typeof salesApi.extract>>["businesses"][number] & { dup: boolean; pick: boolean };
+/** sourceSeen and emailSeen are set for web search results only. */
+type Found = BusinessDetails & { dup: boolean; pick: boolean; sourceSeen?: boolean; emailSeen?: boolean };
+type Mode = "search" | "paste";
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/** facebook.com/kusinazambo: short enough to read in the list. */
+function shortUrl(u: string): string {
+  try {
+    const x = new URL(u);
+    const s = `${x.hostname.replace(/^www\./, "")}${x.pathname.replace(/\/+$/, "")}`;
+    return s.length > 52 ? `${s.slice(0, 51)}…` : s;
+  } catch {
+    return u;
+  }
+}
 
 /* ------------------------------------------------------- Add prospects */
 
@@ -21,18 +38,37 @@ export function AddProspectsDialog({
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  /** Emails already in the list, lowercase. */
-  known: Set<string>;
+  /** Emails (lowercase) and name keys (nameKey) already in the list. */
+  known: { emails: Set<string>; names: Set<string> };
   aiReady: boolean;
   onAdded: (created: Prospect[], note: string) => void;
 }) {
+  const [mode, setMode] = useState<Mode>("search");
+  const [query, setQuery] = useState("");
+  const [count, setCount] = useState<number>(SEARCH_COUNTS[0]);
   const [text, setText] = useState("");
   const [found, setFound] = useState<Found[] | null>(null);
   const [note, setNote] = useState("");
-  const [working, setWorking] = useState<"find" | "save" | "import" | null>(null);
+  const [working, setWorking] = useState<"find" | "search" | "save" | "import" | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<AbortController | null>(null);
+  const rowId = useId();
+
+  // A search takes a minute or two: show it's still going.
+  useEffect(() => {
+    if (working !== "search") return;
+    const t0 = Date.now();
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [working]);
+
+  const isDup = (b: BusinessDetails) => (!!b.email && known.emails.has(b.email)) || known.names.has(nameKey(b.name));
 
   const reset = () => {
+    searchRef.current?.abort();
+    searchRef.current = null;
+    setQuery("");
     setText("");
     setFound(null);
     setNote("");
@@ -43,6 +79,40 @@ export function AddProspectsDialog({
     onOpenChange(v);
   };
 
+  async function search() {
+    const q = query.trim();
+    if (q.length < 3) return setNote("Describe what to look for first, for example “dental clinics in Zamboanga City”.");
+    const ctl = new AbortController();
+    searchRef.current = ctl;
+    setWorking("search");
+    setElapsed(0);
+    setFound(null);
+    setNote("");
+    try {
+      const res = await salesApi.search(q, count, ctl.signal);
+      // Ticked only when the email was seen on a page Claude opened.
+      const list = res.businesses.map((b) => {
+        const dup = b.dup || isDup(b);
+        return { ...b, dup, pick: validEmail(b.email) && b.sourceSeen && b.emailSeen && !dup };
+      });
+      setFound(list);
+      const ran = `Claude ran ${plural(res.searches, "search", "searches")} and opened ${plural(res.pages, "page")}.`;
+      setNote(
+        list.length
+          ? `${ran} Ticked: emails Claude saw on the page. Open the source to check any others before you add them.`
+          : `${ran} No new businesses came back. Try other words, another kind of business, or another area.`,
+      );
+    } catch (e) {
+      if (ctl.signal.aborted) return;
+      setNote(e instanceof Error ? e.message : "The search didn’t work. Try again.");
+    } finally {
+      if (searchRef.current === ctl) {
+        searchRef.current = null;
+        setWorking(null);
+      }
+    }
+  }
+
   async function find() {
     if (!text.trim()) return setNote("Paste some text first.");
     setWorking("find");
@@ -50,7 +120,7 @@ export function AddProspectsDialog({
     try {
       const { businesses } = await salesApi.extract(text.slice(0, 20_000));
       const list = businesses.map((b) => {
-        const dup = !!b.email && known.has(b.email);
+        const dup = isDup(b);
         return { ...b, dup, pick: validEmail(b.email) && !dup };
       });
       setFound(list);
@@ -97,6 +167,7 @@ export function AddProspectsDialog({
   }
 
   const picked = (found ?? []).filter((f) => f.pick).length;
+  const notSetUp = "Claude isn’t set up on the server yet (ANTHROPIC_API_KEY). You can still import a file.";
 
   return (
     <Dialog
@@ -104,7 +175,7 @@ export function AddProspectsDialog({
       onOpenChange={close}
       size="lg"
       title="Add prospects"
-      description="Paste anything with business details in it: a Facebook page intro, a Google Maps listing, a directory page. Claude pulls out each business and its contact details."
+      description="Let Claude search the web for businesses, or paste listings you found yourself. Nothing is added until you pick."
       footer={
         <>
           <input
@@ -127,6 +198,10 @@ export function AddProspectsDialog({
             <Button variant="primary" loading={working === "save"} disabled={!!working || !picked} onClick={() => void save()}>
               Add selected{picked ? ` (${picked})` : ""}
             </Button>
+          ) : mode === "search" ? (
+            <Button variant="primary" icon={<Search aria-hidden className="size-4" />} loading={working === "search"} disabled={!!working || !aiReady || query.trim().length < 3} onClick={() => void search()}>
+              Search
+            </Button>
           ) : (
             <Button variant="primary" loading={working === "find"} disabled={!!working || !aiReady || !text.trim()} onClick={() => void find()}>
               Find businesses
@@ -136,47 +211,150 @@ export function AddProspectsDialog({
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label="Pasted text" hint={aiReady ? undefined : "Claude isn’t set up on the server yet (ANTHROPIC_API_KEY). You can still import a file."}>
-          {({ id, describedBy }) => (
-            <Textarea
-              id={id}
-              aria-describedby={describedBy}
-              value={text}
-              rows={7}
-              maxLength={20_000}
-              placeholder="e.g. Kusina Zambo · Restaurant · Pilar St., Zamboanga City · 0917 000 0000 · kusinazambo@gmail.com"
-              onChange={(e) => {
-                setText(e.target.value);
-                if (found) setFound(null);
-              }}
-            />
-          )}
-        </Field>
+        <Tabs
+          label="How to add prospects"
+          value={mode}
+          onValueChange={(v) => {
+            if (working) return;
+            setMode(v as Mode);
+            setFound(null);
+            setNote("");
+          }}
+          tabs={[
+            {
+              value: "search",
+              label: "Search the web",
+              content: (
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
+                  <Field
+                    label="What to look for"
+                    hint={aiReady ? "Claude searches the web and opens business pages to find contact details. It takes a minute or two and costs a little on your Anthropic account." : notSetUp}
+                  >
+                    {({ id, describedBy }) => (
+                      <Input
+                        id={id}
+                        aria-describedby={describedBy}
+                        value={query}
+                        maxLength={200}
+                        disabled={working === "search"}
+                        placeholder="e.g. dental clinics in Zamboanga City"
+                        onChange={(e) => {
+                          setQuery(e.target.value);
+                          if (found) setFound(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !working && aiReady) {
+                            e.preventDefault();
+                            void search();
+                          }
+                        }}
+                      />
+                    )}
+                  </Field>
+                  <Field label="How many">
+                    {({ id }) => (
+                      <Select id={id} value={count} disabled={working === "search"} onChange={(e) => setCount(Number(e.target.value))}>
+                        {SEARCH_COUNTS.map((n) => (
+                          <option key={n} value={n}>
+                            Up to {n}
+                            {n > SEARCH_COUNTS[0] ? " (slower)" : ""}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </Field>
+                </div>
+              ),
+            },
+            {
+              value: "paste",
+              label: "Paste text",
+              content: (
+                <Field label="Pasted text" hint={aiReady ? "A Facebook page intro, a Google Maps listing, a directory page: Claude pulls out each business and its contact details." : notSetUp}>
+                  {({ id, describedBy }) => (
+                    <Textarea
+                      id={id}
+                      aria-describedby={describedBy}
+                      value={text}
+                      rows={7}
+                      maxLength={20_000}
+                      placeholder="e.g. Kusina Zambo · Restaurant · Pilar St., Zamboanga City · 0917 000 0000 · kusinazambo@gmail.com"
+                      onChange={(e) => {
+                        setText(e.target.value);
+                        if (found) setFound(null);
+                      }}
+                    />
+                  )}
+                </Field>
+              ),
+            },
+          ]}
+        />
         {found && found.length > 0 && (
           <fieldset className="flex flex-col gap-1.5">
             <legend className="mb-1.5 text-sm font-medium">Businesses found</legend>
-            <div className="max-h-72 overflow-auto rounded-xl border border-studio-line">
-              {found.map((f, i) => (
-                <label key={`${f.name}-${i}`} className="grid cursor-pointer grid-cols-[22px_minmax(0,1fr)] gap-2.5 border-b border-studio-line px-3 py-2.5 text-sm last:border-b-0 hover:bg-studio-raised">
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 size-4 accent-[var(--studio-action)]"
-                    checked={f.pick}
-                    onChange={(e) => setFound((cur) => cur?.map((x, j) => (j === i ? { ...x, pick: e.target.checked } : x)) ?? cur)}
-                  />
-                  <span className="min-w-0">
-                    <span className="block font-medium">{f.name}</span>
-                    <span className="block text-xs text-studio-ink-3">{[f.category, f.email || "no email found", f.dup ? "already in your list" : ""].filter(Boolean).join(" · ")}</span>
-                  </span>
-                </label>
-              ))}
+            <div className="max-h-80 overflow-auto rounded-xl border border-studio-line">
+              {found.map((f, i) => {
+                const id = `${rowId}-${i}`;
+                const check =
+                  f.sourceSeen === false
+                    ? f.source
+                      ? "This page wasn’t in Claude’s search results. Check it before adding."
+                      : "No source page given. Check before adding."
+                    : f.email && f.emailSeen === false
+                      ? "Email not seen on a page Claude opened. Check it on the source."
+                      : "";
+                return (
+                  <div key={id} className="grid grid-cols-[22px_minmax(0,1fr)] gap-x-2.5 gap-y-1 border-b border-studio-line px-3 py-2.5 text-sm last:border-b-0 hover:bg-studio-raised">
+                    <input
+                      id={id}
+                      type="checkbox"
+                      className="mt-0.5 size-4 cursor-pointer accent-[var(--studio-action)]"
+                      checked={f.pick}
+                      onChange={(e) => setFound((cur) => cur?.map((x, j) => (j === i ? { ...x, pick: e.target.checked } : x)) ?? cur)}
+                    />
+                    <label htmlFor={id} className="min-w-0 cursor-pointer">
+                      <span className="block font-medium">{f.name}</span>
+                      <span className="block text-xs [overflow-wrap:anywhere] text-studio-ink-3">
+                        {[f.category, f.email || "no email found", f.phone, f.dup ? "already in your list" : ""].filter(Boolean).join(" · ")}
+                      </span>
+                    </label>
+                    {(f.source || check) && (
+                      <div className="col-start-2 flex min-w-0 flex-col gap-0.5 text-xs">
+                        {f.source && (
+                          <a href={f.source} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 self-start text-studio-ink-2 underline underline-offset-2 hover:text-studio-ink">
+                            <span className="truncate">{shortUrl(f.source)}</span>
+                            <ExternalLink aria-hidden className="size-3 shrink-0" />
+                            <span className="sr-only">(opens in a new tab)</span>
+                          </a>
+                        )}
+                        {check && (
+                          <span className="inline-flex items-start gap-1 text-studio-ink-2">
+                            <TriangleAlert aria-hidden className="mt-px size-3 shrink-0" />
+                            {check}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </fieldset>
         )}
-        {note && (
+        {working === "search" ? (
           <p role="status" className="text-sm text-studio-ink-2">
-            {note}
+            Searching the web and opening business pages. This usually takes one to two minutes.{" "}
+            <span aria-hidden className="tabular-nums">
+              {clock(elapsed)}
+            </span>
           </p>
+        ) : (
+          note && (
+            <p role="status" className="text-sm text-studio-ink-2">
+              {note}
+            </p>
+          )
         )}
         <p className="text-xs text-studio-ink-3">Import a file: a JSON export of prospects (from the old Sales agent page). Pitches and stages come along; anyone already in your list is skipped.</p>
       </div>

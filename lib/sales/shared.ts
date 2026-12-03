@@ -2,7 +2,8 @@
  * Sales outreach (Tapik Studio → Sales): the shared shapes and rules.
  * Plain TypeScript so the screen, the API routes and the import agree.
  *
- * Flow: prospects come in (pasted listings read by Claude, or an import file),
+ * Flow: prospects come in (a web search by Claude, pasted listings read by
+ * Claude, or an import file; found businesses are only added once picked),
  * Claude drafts one pitch each, an admin reads and edits it, and only
  * "Approve and send" emails it (Resend, from the sender address in Sender details).
  * Nothing is ever sent without that click.
@@ -86,6 +87,11 @@ export type SalesOverview = {
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const validEmail = (e: string | undefined | null): boolean => EMAIL_RE.test(e ?? "");
 
+/** Pitches link to tapik.online: the old Vercel address (from drafts written before the domain switch) is replaced. */
+export function fixLinks(text: string): string {
+  return text.replace(/https?:\/\/(?:www\.)?tapik\.vercel\.app/gi, "https://tapik.online").replace(/\btapik\.vercel\.app\b/gi, "tapik.online");
+}
+
 /** Stages that already reached the prospect: approving again would email them twice. */
 export const CONTACTED: readonly Stage[] = ["sent", "replied", "meeting"];
 
@@ -93,6 +99,27 @@ export const canApprove = (p: Prospect): boolean => !!p.body.trim() && validEmai
 
 /** Pitches are written in batches this size: one Claude request per prospect, run side by side. */
 export const PITCH_BATCH = 4;
+
+/** Businesses per web search. More takes longer and costs more. */
+export const SEARCH_COUNTS = [5, 10] as const;
+
+/** A business found by Claude, before it is added. */
+export type BusinessDetails = Pick<Prospect, "name" | "category" | "email" | "phone" | "address" | "source">;
+
+/**
+ * A web search result. sourceSeen: its source page was among the pages the
+ * search returned. emailSeen: its email is in page text Claude read.
+ */
+export type SearchHit = BusinessDetails & { dup: boolean; sourceSeen: boolean; emailSeen: boolean };
+
+/** Compares business names: case, accents, spacing and punctuation don't count. */
+export const nameKey = (n: string): string =>
+  n
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /* ------------------------------------------------------------- schemas */
 
@@ -121,8 +148,8 @@ export const prospectInput = z.object({
 /** An import row: a prospect plus its pitch and stage (from the old Sales agent page). */
 export const importRow = prospectInput.extend({
   status: z.enum(STAGES).catch("new"),
-  subject: text(140).catch(""),
-  body: text(8000).catch(""),
+  subject: text(140).catch("").transform(fixLinks),
+  body: text(8000).catch("").transform(fixLinks),
   notes: text(1000).catch(""),
 });
 
@@ -139,8 +166,8 @@ export const senderInput = z.object({
 
 export const prospectPatch = z
   .object({
-    subject: z.string().max(140).optional(),
-    body: z.string().max(8000).optional(),
+    subject: z.string().max(140).transform(fixLinks).optional(),
+    body: z.string().max(8000).transform(fixLinks).optional(),
     notes: z.string().max(1000).optional(),
     status: z.enum(STAGES).optional(),
   })

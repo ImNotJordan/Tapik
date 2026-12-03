@@ -11,7 +11,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { EmailError, sendEmail } from "@/lib/sales/email";
 import { fail, guard, readJson, ready } from "@/lib/sales/server";
-import { validEmail } from "@/lib/sales/shared";
+import { fixLinks, validEmail } from "@/lib/sales/shared";
 import { claimSend, completeSend, getSender, releaseSend } from "@/lib/sales/store";
 
 export const maxDuration = 30;
@@ -30,7 +30,10 @@ export async function POST(req: NextRequest) {
   if (!ready().email) return fail(503, "Email sending isn’t set up. Add RESEND_API_KEY on Vercel.");
   const parsed = body.safeParse(await readJson(req));
   if (!parsed.success) return fail(400, "Add a subject and an email first.");
-  const { id, subject, body: text } = parsed.data;
+  // Never send the old Vercel address; the saved copy shows what actually went out.
+  const id = parsed.data.id;
+  const subject = fixLinks(parsed.data.subject);
+  const text = fixLinks(parsed.data.body);
 
   const sender = await getSender();
   if (!validEmail(sender.fromEmail)) return fail(409, "Add your sending address in Sender details first.");
