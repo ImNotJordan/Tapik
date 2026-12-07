@@ -6,6 +6,8 @@ import { useContext, useState, type CSSProperties } from "react";
 import { luminance } from "@/lib/design/contrast";
 import { cn, initials } from "@/lib/utils";
 import { cropStyle, SHAPE_STYLE, type PhotoShape } from "@/components/ui/image-tools";
+import { FrameWidthContext } from "@/components/ui/device-preview";
+import { sizesInFrame } from "@/lib/image-sizes";
 import { CardContext, useCard } from "./context";
 
 /** Data/blob URLs and the local Storage emulator can't go through the image optimizer. */
@@ -47,6 +49,9 @@ export function CardImage({
 }) {
   const [failed, setFailed] = useState(false);
   const ctx = useContext(CardContext);
+  const frameWidth = useContext(FrameWidthContext);
+  // The first photo a visitor sees (the cover) jumps the download queue. Not preloaded:
+  // a <link> in <head> can't tell which of several cards on a page is the one in view.
   const eager = priority && ctx?.mode !== "thumbnail";
   const position = focal ? `${focal.x * 100}% ${focal.y * 100}%` : undefined;
 
@@ -74,8 +79,9 @@ export function CardImage({
         src={src}
         alt={alt}
         fill
-        sizes={ctx?.mode === "thumbnail" ? "240px" : sizes}
-        priority={eager}
+        sizes={ctx?.mode === "thumbnail" ? "240px" : frameWidth ? sizesInFrame(sizes, frameWidth) : sizes}
+        loading={eager ? "eager" : undefined}
+        fetchPriority={eager ? "high" : undefined}
         unoptimized={isLocal(src) || isSvg(src)}
         onError={() => setFailed(true)}
         className={cn("object-cover", imgClassName)}

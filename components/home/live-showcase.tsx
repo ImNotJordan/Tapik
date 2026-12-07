@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { CardRenderer } from "@/components/card/card-renderer";
 import { DevicePreview } from "@/components/ui/device-preview";
@@ -64,10 +65,23 @@ export function LiveShowcase() {
             onTransitionEnd={(event) => {
               if (event.propertyName === "left" && lift === id) settle();
             }}
+            // Phone widths stack the deck without sliding it (no "left" transition), so the swap
+            // settles when the lift ends. Without this the new middle card stayed inert there.
+            // Only this phone's own lift: the card inside runs animations of its own.
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && lift === id) settle();
+            }}
           >
             <div className="deck-screen" inert={id === live ? undefined : true}>
               <DevicePreview device="phone">
-                <CardRenderer bundle={bundle} mode={id === live ? "preview" : "thumbnail"} viewportHeight="844px" />
+                {/* Only the middle card is built (and the one leaving the middle, until the swap settles).
+                    The drawer shows a still picture of each card: three whole cards' photos, fonts and
+                    markup would otherwise load with the page. Pictures: scripts/home-posters.mjs. */}
+                {center || id === live ? (
+                  <CardRenderer bundle={bundle} mode={id === live ? "preview" : "thumbnail"} viewportHeight="844px" />
+                ) : (
+                  <Image src={`/home/${id}.webp`} alt="" width={390} height={844} sizes="(max-width: 980px) 33vw, 160px" className="deck-poster" />
+                )}
               </DevicePreview>
             </div>
             <button

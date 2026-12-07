@@ -19,6 +19,13 @@ export const BRAND = {
 export const BRAND_ORIGIN = `https://${BRAND.domain}`;
 
 /**
+ * Origin for absolute links in page metadata (canonical, Open Graph, sitemap, robots).
+ * NEXT_PUBLIC_SITE_URL overrides it; production builds (Vercel previews included,
+ * so search engines see one site) default to the brand domain.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? BRAND_ORIGIN : "http://localhost:3000")).replace(/\/$/, "");
+
+/**
  * A placeholder link on the product domain, for display in mock emails and
  * previews (`brandUrl("/invite/abc")` → "https://tapik.online/invite/abc").
  * Links the demo has to open stay on the current origin (see publicCardUrl, inviteUrl).

@@ -18,11 +18,15 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
   return {
     title: { absolute: title },
     description: subtitle || `${card.name}’s digital business card`,
+    // One address per card, however it was opened (NFC tap, QR code, a link with tracking added).
+    alternates: { canonical: `/c/${slug}` },
     openGraph: {
+      url: `/c/${slug}`,
       title,
       description: subtitle,
       images: card.backgroundPhotoUrl ? [{ url: card.backgroundPhotoUrl }] : undefined,
     },
+    twitter: { card: card.backgroundPhotoUrl ? "summary_large_image" : "summary" },
   };
 }
 

@@ -17,6 +17,9 @@ export function useScrollRoot() {
   return useContext(ScrollRootContext);
 }
 
+/** The width (CSS px) the card is laid out at inside a device frame; null = the browser window. Card images size their downloads to it. */
+export const FrameWidthContext = createContext<number | null>(null);
+
 /**
  * Renders children at a real device width and scales the frame to fit,
  * so container queries and sticky bars behave as they will on the device.
@@ -107,7 +110,9 @@ export function DevicePreview({
             )}
             style={{ width: d.w, height: d.h }}
           >
-            <ScrollRootContext.Provider value={scroller}>{children}</ScrollRootContext.Provider>
+            <ScrollRootContext.Provider value={scroller}>
+              <FrameWidthContext.Provider value={d.w}>{children}</FrameWidthContext.Provider>
+            </ScrollRootContext.Provider>
           </div>
         </div>
       </div>
@@ -137,7 +142,7 @@ export function MiniPreview({
       style={{ width: width * scale, height: height * scale }}
     >
       <div className="origin-top-left overflow-hidden" style={{ width, height, transform: `scale(${scale})` }}>
-        {children}
+        <FrameWidthContext.Provider value={width}>{children}</FrameWidthContext.Provider>
       </div>
     </div>
   );

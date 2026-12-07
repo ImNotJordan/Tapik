@@ -152,9 +152,7 @@ export function Landing({ cards }: { cards: ReelCard[] }) {
         </dl>
       </section>
 
-      <p className="giant" aria-hidden>
-        {BRAND.name}
-      </p>
+      <p className="giant" aria-hidden data-word={BRAND.name} />
       <footer className="foot">
         <TapikLogo href="/" size="sm" />
         <nav aria-label="Footer">

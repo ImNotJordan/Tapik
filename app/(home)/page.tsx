@@ -1,7 +1,22 @@
+import type { Metadata } from "next";
 import { Landing, type ReelCard } from "@/components/home/landing";
+import { BRAND } from "@/lib/brand";
 import { creditFor } from "@/lib/mock/credits";
 import { SEED_CARDS } from "@/lib/mock/seed";
 import "@/components/home/landing.css";
+
+// The share picture is ./opengraph-image.tsx, kept in this route group so client cards never inherit it.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: BRAND.name,
+    title: `${BRAND.name}: ${BRAND.tagline}`,
+    description: "Digital business cards that open from an NFC tap, a QR code or a link. Made in Zamboanga City.",
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 function frame(src: string, alt: string) {
   const credit = creditFor(src);

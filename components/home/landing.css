@@ -32,7 +32,10 @@ html:has(.chrono) {
   outline-offset: 3px;
 }
 
-.chrono a {
+/* Not inside the showcase cards: their links color themselves (.cbtn-primary). This rule outranked
+   them and drew the card's Call button in its own background color. :where() keeps the specificity
+   it always had, so .credits a and the other landing links still win over it. */
+.chrono a:where(:not([data-template] *)) {
   color: inherit;
   text-decoration: none;
 }
@@ -202,6 +205,15 @@ html:has(.chrono) {
   inset: 0;
   display: flex;
   min-height: 0;
+}
+
+/* A drawer phone's still picture of its card (live-showcase.tsx). */
+.deck-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
 .deck-hit {
@@ -426,7 +438,8 @@ html:has(.chrono) {
   gap: 16px;
 }
 
-.sample {
+/* .chrono .sample, not .sample: the card is a link, and `.chrono a { color: inherit }` would otherwise turn its name white on white. */
+.chrono .sample {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -521,6 +534,11 @@ html:has(.chrono) {
   line-height: 0.8;
   text-align: center;
   user-select: none;
+}
+
+/* The wordmark is drawn, not written: a faint decoration, so it lives in CSS and isn't read as low-contrast text. */
+.giant::before {
+  content: attr(data-word);
 }
 
 .foot {
