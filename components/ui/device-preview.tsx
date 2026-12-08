@@ -29,22 +29,28 @@ export function DevicePreview({
   children,
   urlLabel,
   className,
+  fitHeight,
 }: {
   device: Device;
   children: ReactNode;
   urlLabel?: string;
   className?: string;
+  /**
+   * The height (CSS px) the frame will fit, when the page fixes it. The server then draws the
+   * frame at its final size, so nothing shifts when the page wakes up (the measured scale still wins).
+   */
+  fitHeight?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const sizer = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const scaleRef = useRef(1);
   const d = DEVICES[device];
   const bezel = device === "phone" ? 10 : device === "tablet" ? 14 : 0;
   const chrome = device === "desktop" ? 36 : 0;
   const outerW = d.w + bezel * 2;
   const outerH = d.h + bezel * 2 + chrome;
+  const scaleRef = useRef(fitHeight ? Math.min(1, fitHeight / outerH) : 1);
 
   useEffect(() => {
     const el = host.current;

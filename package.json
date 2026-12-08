@@ -15,6 +15,7 @@
     "test:payments": "tsx scripts/test-payments.ts",
     "test:sales": "tsx scripts/test-sales-search.ts",
     "test:images": "tsx scripts/test-image-sizes.ts",
+    "test:gallery": "tsx scripts/test-gallery.ts",
     "emulators": "node scripts/emulators.mjs",
     "seed": "tsx scripts/seed.ts",
     "make-admin": "tsx scripts/make-admin.ts",

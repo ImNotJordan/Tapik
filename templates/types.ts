@@ -61,6 +61,11 @@ export type TemplateManifest = {
     photoTags?: boolean;
   };
   isNew?: boolean;
+  /**
+   * Made for one client, whose real business fills the sample card: kept out of the public
+   * template gallery (/templates). Still in the studio library.
+   */
+  clientMade?: boolean;
 
   /* Engine hints */
   /** What looks different, listed in the apply dialog. */

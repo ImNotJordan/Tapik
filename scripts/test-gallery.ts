@@ -1,0 +1,89 @@
+/**
+ * Tests for the public template gallery (lib/gallery.ts). Run: npm run test:gallery
+ * 1. Templates made for one client stay out of it; the parish sample names no real parish.
+ * 2. Every gallery template has a sample card of its own and a poster picture.
+ * 3. Category anchors are unique, and every template sits in exactly one section.
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { GALLERY_TEMPLATES, categorySlug, galleryByCategory, galleryTemplate, posterSrc, relatedTemplates, sampleCredits, templateFeatures } from "../lib/gallery";
+import { CATEGORIES, TEMPLATES } from "../templates/registry";
+import { TEMPLATE_PREVIEWS } from "../templates/previews";
+
+let passed = 0;
+function test(name: string, fn: () => void) {
+  fn();
+  passed++;
+  console.log(`  ok  ${name}`);
+}
+
+test("client-made templates are not in the gallery", () => {
+  const clientMade = TEMPLATES.filter((t) => t.clientMade).map((t) => t.id);
+  assert.ok(clientMade.includes("dmv-gates") && clientMade.includes("hyacinth-executive"));
+  for (const id of clientMade) assert.equal(galleryTemplate(id), undefined, id);
+});
+
+test("the parish sample is in the gallery and names no real parish", () => {
+  assert.ok(galleryTemplate("faith-community"));
+  // It once named San Isidro Labrador Parish, Pulilan: a real parish, with an invented priest and links.
+  const text = JSON.stringify(TEMPLATE_PREVIEWS["faith-community"]);
+  for (const real of ["San Isidro", "sanisidro", "Pulilan"]) assert.ok(!text.includes(real), real);
+});
+
+test("unknown ids are not in the gallery", () => {
+  assert.equal(galleryTemplate("nope"), undefined);
+  assert.equal(galleryTemplate(""), undefined);
+});
+
+test("every gallery template has its own sample card", () => {
+  for (const t of GALLERY_TEMPLATES) {
+    const bundle = TEMPLATE_PREVIEWS[t.id];
+    assert.ok(bundle, `${t.id} has no preview`);
+    assert.equal(bundle.card.templateId, t.id, `${t.id}'s preview renders another template`);
+  }
+});
+
+test("every gallery template has a poster (scripts/template-posters.ts)", () => {
+  const missing = GALLERY_TEMPLATES.filter((t) => !fs.existsSync(path.join("public", posterSrc(t.id)))).map((t) => t.id);
+  assert.deepEqual(missing, [], `no poster for: ${missing.join(", ")}`);
+});
+
+test("category anchors are unique", () => {
+  const slugs = CATEGORIES.map(categorySlug);
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.equal(categorySlug("Real estate"), "real-estate");
+});
+
+test("every gallery template sits in exactly one section", () => {
+  const listed = galleryByCategory().flatMap((g) => g.templates.map((t) => t.id));
+  assert.equal(listed.length, GALLERY_TEMPLATES.length);
+  assert.equal(new Set(listed).size, listed.length);
+  for (const g of galleryByCategory()) assert.ok(g.templates.length > 0, `${g.category} is empty`);
+});
+
+test("related templates share the category and never include the template itself", () => {
+  for (const t of GALLERY_TEMPLATES) {
+    for (const r of relatedTemplates(t)) {
+      assert.notEqual(r.id, t.id);
+      assert.equal(r.category, t.category);
+      assert.ok(galleryTemplate(r.id), `${r.id} is not in the gallery`);
+    }
+  }
+});
+
+test("a booking button replaces the plain booking link in the feature list", () => {
+  for (const t of GALLERY_TEMPLATES) {
+    const f = templateFeatures(t);
+    if (t.supports.bookingCta) assert.ok(!f.includes("Booking link"), t.id);
+  }
+});
+
+test("photo credits are listed once each", () => {
+  for (const t of GALLERY_TEMPLATES) {
+    const urls = sampleCredits(TEMPLATE_PREVIEWS[t.id]).map((c) => c.url);
+    assert.equal(new Set(urls).size, urls.length, t.id);
+  }
+});
+
+console.log(`\n${passed} passed (${GALLERY_TEMPLATES.length} templates in the gallery)`);

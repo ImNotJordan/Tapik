@@ -37,8 +37,9 @@ pages that match what people search for, a local presence, and links from other 
   - [ ] Clinics and doctors
   - [ ] Cafés and restaurants
   - [ ] Churches and community groups
-- [ ] **Public template gallery** (`/design` is the internal Studio style guide, not for customers)
-- [ ] Add each new page to `app/sitemap.ts`
+- [x] **Public template gallery**: `/templates`, plus one page per template with a live sample card and
+  its colour themes. Client-made templates (DMV Gates, Hyacinth Executive) are left out. (2026-12-08)
+- [ ] Add each new page to `app/sitemap.ts` (gallery and its template pages: done)
 
 ## 3. Off-site (owner)
 

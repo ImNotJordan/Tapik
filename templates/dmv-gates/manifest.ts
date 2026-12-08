@@ -25,4 +25,5 @@ export const manifest: TemplateManifest = {
   popularity: 24,
   addedAt: "2026-11-17",
   isNew: true,
+  clientMade: true, // a real business in the sample: not in the public gallery
 };

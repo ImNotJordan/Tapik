@@ -76,11 +76,11 @@ export function LiveShowcase() {
               <DevicePreview device="phone">
                 {/* Only the middle card is built (and the one leaving the middle, until the swap settles).
                     The drawer shows a still picture of each card: three whole cards' photos, fonts and
-                    markup would otherwise load with the page. Pictures: scripts/home-posters.mjs. */}
+                    markup would otherwise load with the page. Pictures: scripts/template-posters.ts. */}
                 {center || id === live ? (
                   <CardRenderer bundle={bundle} mode={id === live ? "preview" : "thumbnail"} viewportHeight="844px" />
                 ) : (
-                  <Image src={`/home/${id}.webp`} alt="" width={390} height={844} sizes="(max-width: 980px) 33vw, 160px" className="deck-poster" />
+                  <Image src={`/posters/${id}.webp`} alt="" width={390} height={844} sizes="(max-width: 980px) 33vw, 160px" className="deck-poster" />
                 )}
               </DevicePreview>
             </div>

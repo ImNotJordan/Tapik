@@ -1,0 +1,323 @@
+/* The public template gallery (/templates) and each template's page (/templates/[id]).
+   Sits inside .chrono, so it inherits the home page's colors, type and buttons (landing.css). */
+
+.gallery,
+.tpl-page {
+  width: min(1040px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 40px 0 8px;
+}
+
+.gallery h1,
+.tpl-head h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.gallery .lede,
+.tpl-head .lede { max-width: 52ch; }
+
+.gallery-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.chrono .gallery-jump a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid #2c4a3e;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chrono .gallery-jump a:hover { border-color: #7dcea8; color: #7dcea8; }
+.gallery-jump span { color: var(--muted); font-weight: 400; }
+
+.gallery-group {
+  padding-top: 56px;
+  scroll-margin-top: 16px;
+}
+
+.gallery-group h2,
+.gallery-ask h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.gallery-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+
+.chrono .tpl-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+}
+
+/* The top of the sample card: enough to see the look without a whole phone's height per tile. */
+.tpl-poster {
+  display: block;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #132820;
+  box-shadow: 0 0 0 1px #21382f;
+}
+
+.tpl-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tpl-tile:hover .tpl-poster img { translate: 0 -4%; }
+.tpl-tile:hover .tpl-name { color: #7dcea8; }
+
+.tpl-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tpl-new {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1e5c45;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.tpl-for {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.gallery-ask {
+  margin-top: 72px;
+  padding: 32px;
+  border-radius: 24px;
+  background: #102a21;
+}
+
+.gallery-ask p { margin: 0 0 20px; color: var(--muted); }
+
+/* ---------- One template's page ---------- */
+
+.crumbs ol {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  padding: 0 10px;
+  color: #4d6b5f;
+}
+
+.chrono .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: #3f6152;
+  text-underline-offset: 0.25em;
+}
+
+.chrono .crumbs a:hover { color: #7dcea8; }
+.crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+
+.tpl-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "head stage"
+    "body stage";
+  grid-template-rows: auto 1fr;
+  gap: 0 56px;
+}
+
+.tpl-head { grid-area: head; }
+.tpl-body { grid-area: body; }
+
+.tpl-stage {
+  grid-area: stage;
+  align-self: start;
+}
+
+.tpl-best {
+  margin: 16px 0 0;
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.tpl-best strong { color: var(--ink); }
+.tpl-cta { margin-top: 24px; }
+
+.tpl-body section { margin-top: 44px; }
+
+.tpl-body h2 {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tpl-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tpl-body li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--muted);
+}
+
+.tpl-body li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #4ae394;
+}
+
+.tpl-note {
+  margin: 44px 0 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* DevicePreview fits the phone to this height (template-live.tsx, PHONE_HEIGHT). */
+.tpl-phone {
+  display: flex;
+  height: 680px;
+}
+
+.tpl-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.tpl-themes {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tpl-themes legend {
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tpl-themes label {
+  position: relative;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 8px;
+  border: 1px solid #2c4a3e;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tpl-themes label:hover { border-color: #7dcea8; }
+.tpl-themes label:has(:checked) { border-color: #7dcea8; background: #143a2d; }
+.tpl-themes label:has(:focus-visible) { outline: 2px solid #7dcea8; outline-offset: 3px; }
+
+.tpl-themes input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.tpl-page .gallery-group { padding-top: 80px; }
+.tpl-all { margin: 28px 0 0; }
+.tpl-all .text-link { padding-left: 0; color: #7dcea8; }
+
+@media (max-width: 980px) {
+  .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .tpl-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "stage" "body";
+    grid-template-rows: auto;
+  }
+
+  .tpl-stage { margin-top: 32px; }
+}
+
+@media (max-width: 640px) {
+  .gallery,
+  .tpl-page { width: min(100% - 32px, 1040px); padding-top: 24px; }
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .tpl-name { font-size: 16px; }
+  .tpl-for { font-size: 13.5px; }
+  .gallery-ask { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-poster img { transition: none; }
+  .tpl-tile:hover .tpl-poster img { translate: none; }
+}

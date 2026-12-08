@@ -21,6 +21,7 @@ export const manifest: TemplateManifest = {
   defaultSectionOrder: ["quote", "about", "contact", "socials", "photos", "map", "orgChart"],
   supports: { coverPhoto: true, orgChartTree: true, serviceChips: true, booking: true, bookingCta: true, expertiseChips: true, taglines: true },
   isNew: true,
+  clientMade: true, // a real business in the sample: not in the public gallery
   traits: [
     "Black hero: cover photo panel with gold rings, your photo framed in gold",
     "Book a Strategy Call first, then Call and Message",

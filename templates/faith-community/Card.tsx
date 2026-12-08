@@ -41,7 +41,7 @@ const STYLE = {
   quote: "italic text-[clamp(1.45rem,6.4cqi,2.05rem)] leading-[1.3] [text-wrap:pretty]",
 };
 
-/** Last two parts of an address, e.g. "Pulilan, Bulacan". */
+/** Last two parts of an address, e.g. "Bagong Palay, Bulacan". */
 function placeLine(address?: string): string | undefined {
   const parts = address?.split(",").map((p) => p.trim()).filter(Boolean);
   if (!parts?.length) return undefined;

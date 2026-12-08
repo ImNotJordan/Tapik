@@ -83,6 +83,8 @@ html:has(.chrono) {
 .foot button:hover,
 .text-link:hover { color: #7dcea8; }
 
+.nav-links a[aria-current="page"] { color: #7dcea8; }
+
 .primary {
   display: inline-flex;
   align-items: center;
@@ -412,7 +414,14 @@ html:has(.chrono) {
   font-size: 15px;
 }
 
-.cta { margin-top: 22px; }
+.cta {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
 
 .samples,
 .opens {

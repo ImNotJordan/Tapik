@@ -1,21 +1,26 @@
 import { makePreview } from "../preview-kit";
 import { manifest } from "./manifest";
 
-/** Fr. Emmanuel Belmonte, a parish priest in Pulilan, Bulacan. Invented person; real, openly licensed church photos. */
+/**
+ * Fr. Emmanuel Belmonte of Our Lady of the Harvest Parish, Bagong Palay, Bulacan. The priest, the parish,
+ * the barangay, the numbers and the links are all made up (no real parish by these names was found);
+ * the church photos are real and openly licensed, captioned for what they show. The sample is public
+ * on /templates/faith-community, so it must never name a real parish.
+ */
 export const preview = makePreview(manifest, {
   name: "Fr. Emmanuel Belmonte",
   title: "Parish Priest",
-  company: "San Isidro Labrador Parish",
+  company: "Our Lady of the Harvest Parish",
   quote: "Our doors open before the sun does. Come as you are; there is always room on the bench.",
   description:
-    "I have served San Isidro Labrador since 2019, a farming parish of eleven chapels across Pulilan. Most of my week is spent in the barangays: house blessings, the sick, and the long table after Sunday Mass.\n\nFor baptisms, weddings and Mass intentions, call the parish office during office hours or send a message and our secretary will reply the same day.",
+    "I have served Our Lady of the Harvest since 2019, a farming parish of eleven chapels in the rice country of Bulacan. Most of my week is spent in the barangays: house blessings, the sick, and the long table after Sunday Mass.\n\nFor baptisms, weddings and Mass intentions, call the parish office during office hours or send a message and our secretary will reply the same day.",
   phone: "+63 917 555 0119",
   messageChannel: "messenger",
-  messageTarget: "sanisidropulilan",
-  email: "parishoffice@sanisidropulilan.ph",
-  address: "Poblacion, Pulilan, Bulacan",
-  mapLat: 14.9022,
-  mapLng: 120.8487,
+  messageTarget: "olharvestparish",
+  email: "parishoffice@olharvestparish.ph",
+  address: "Purok 3, Bagong Palay, Bulacan",
+  mapLat: 14.9361,
+  mapLng: 120.8312,
   photoSet: "parish",
   backgroundPhotoUrl: "/mock/parish/baclayon-church-facade.jpg",
   backgroundPhotoAlt: "Stone church facade and bell tower under a clear sky",
@@ -34,21 +39,21 @@ export const preview = makePreview(manifest, {
     title: "Simbang Gabi",
     startsAt: "2026-12-16T04:30:00+08:00",
     endsAt: "2026-12-16T06:00:00+08:00",
-    venue: "San Isidro Labrador Parish Church",
+    venue: "Our Lady of the Harvest Parish Church",
     note: "Nine dawn Masses, Dec 16–24",
   },
   album: [
     ["simbang-gabi-crowd.jpg", "Simbang Gabi, the first dawn Mass", "Crowd in a churchyard at night under star lanterns, the church lit behind them"],
     ["san-miguel-church-interior.jpg", "The nave after the morning Mass", "Church interior with arches and a gilded altar"],
     ["votive-candles.jpg", "Votive candles at the side chapel", "Iron candle rack with a single lit candle and melted wax"],
-    ["baclayon-church-retablo.jpg", "The retablo, restored in 2024", "Ornate carved altarpiece inside an old church"],
+    ["baclayon-church-retablo.jpg", "The retablo at Baclayon Church, on our pilgrimage", "Ornate carved altarpiece inside an old church"],
     ["paoay-church.jpg", "Parish pilgrimage to Paoay, Ilocos Norte", "Paoay Church with its massive buttresses"],
-    ["baclayon-church-facade.jpg", "Our sister parish in Baclayon, Bohol", "Stone church facade with a bell tower"],
+    ["baclayon-church-facade.jpg", "Parish pilgrimage to Baclayon, Bohol", "Stone church facade with a bell tower"],
   ],
   links: [
-    ["facebook", "https://facebook.com/sanisidropulilan"],
-    ["youtube", "https://youtube.com/@sanisidropulilan", "Sunday Mass livestream"],
-    ["website", "https://sanisidropulilan.ph/intentions", "Mass intentions"],
+    ["facebook", "https://facebook.com/olharvestparish"],
+    ["youtube", "https://youtube.com/@olharvestparish", "Sunday Mass livestream"],
+    ["website", "https://olharvestparish.ph/intentions", "Mass intentions"],
   ],
   team: [
     ["em", null, "Fr. Emmanuel Belmonte", "Parish Priest"],

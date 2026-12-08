@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Landing, type ReelCard } from "@/components/home/landing";
+import { JsonLd } from "@/components/seo/json-ld";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { creditFor } from "@/lib/mock/credits";
 import { SEED_CARDS } from "@/lib/mock/seed";
-import "@/components/home/landing.css";
 
 // What people type into Google; the tagline stays the h1 and the share preview's title.
 const DESCRIPTION = `NFC and QR digital business cards for businesses across the Philippines. One tap opens your page: call, message, save the contact. Made in ${BRAND.city}.`;
@@ -94,8 +94,7 @@ export default function Home() {
   const published = new Set(SEED_CARDS.filter((card) => card.status === "published").map((card) => card.slug));
   return (
     <>
-      {/* "<" escaped so no value can close the script tag (Next's JSON-LD guide). */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
+      <JsonLd data={JSON_LD} />
       <Landing cards={CARDS.filter((card) => published.has(card.slug))} />
     </>
   );
