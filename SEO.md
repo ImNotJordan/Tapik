@@ -1,0 +1,56 @@
+# SEO plan
+
+How tapik.online gets found on Google. Tick a box when the item is live, and add the date.
+
+The Lighthouse SEO score is already 100, but that is only a technical checklist. Ranking comes from
+pages that match what people search for, a local presence, and links from other sites.
+
+## Done
+
+- [x] `robots.txt`: keeps Studio, the client portal, invites and the APIs out of search (2026-12-07)
+- [x] `sitemap.xml` (home page only) (2026-12-07)
+- [x] Canonical links on the home page and on every card (2026-12-07)
+- [x] Share preview for the home page: title, description and image (2026-12-07)
+- [x] Faster home page: first paint 3.2 s → 1.4 s, page weight about halved (2026-12-07)
+
+## 1. Small code changes
+
+- [x] **Words people search for.** Title: "Tapik: NFC & Digital Business Cards in the Philippines". The line under
+      the main heading now says what Tapik is and where; the share preview keeps the tagline. (2026-12-08)
+- [x] **Hide the sample cards from Google.** Carmela, Joel, Lia and the other made-up sample people get "noindex".
+      Visitors can still open them. Real client cards are unaffected. (2026-12-08)
+- [x] **Link "Powered by Tapik" on every card to the home page.** Same look, opens in a new tab. Clients can still
+      hide it. (2026-12-08)
+- [x] **Structured data for the business.** Name, Zamboanga City (city only), tapiccard@gmail.com and the Facebook page.
+      Details live in `lib/brand.ts` (`supportEmail`, `facebookUrl`, `city`). (2026-12-08)
+- [ ] **A real favicon.** The site still uses the default Next.js "N" icon, and Google shows the favicon next to the
+      site name in search results. Needs a Tapik icon (square, 48 px or larger).
+- [ ] **A logo in the structured data**, once a real logo exists (square, 112 px or larger).
+
+## 2. Content (biggest ranking lever)
+
+- [ ] **Pricing page**
+- [ ] **"How NFC business cards work" page with a FAQ**
+- [ ] **One page per audience**, each showing matching template examples:
+  - [ ] Real estate agents
+  - [ ] Clinics and doctors
+  - [ ] Cafés and restaurants
+  - [ ] Churches and community groups
+- [ ] **Public template gallery** (`/design` is the internal Studio style guide, not for customers)
+- [ ] Add each new page to `app/sitemap.ts`
+
+## 3. Off-site (owner)
+
+- [ ] Submit `https://tapik.online/sitemap.xml` in Google Search Console
+- [ ] After section 1 is live: Search Console → URL Inspection → `https://tapik.online/` → Request indexing
+- [ ] Check the business details in Google's Rich Results Test (search.google.com/test/rich-results)
+- [ ] **Google Business Profile** for Tapik in Zamboanga City; ask happy clients for reviews
+- [ ] Link to tapik.online from the Facebook page
+- [ ] Link from marketplace listings and local directories
+- [ ] In 2–4 weeks, check Search Console for the searches people actually use, and write pages for them
+
+## 4. Decision needed
+
+- [ ] **Client cards in Google.** Cards are left out of the sitemap on purpose: it's the client's call.
+      Option: an opt-in setting per card ("show my card when people google my name"), which adds the card to
+      the sitemap and gives it its own structured data. Decide yes or no, then build it if yes.

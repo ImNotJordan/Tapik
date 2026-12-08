@@ -407,6 +407,11 @@ html:has(.chrono) {
   color: var(--muted);
 }
 
+.lede-try {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
 .cta { margin-top: 22px; }
 
 .samples,

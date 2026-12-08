@@ -10,9 +10,17 @@ export const BRAND = {
   tagline: "Your business card, one tap away.",
   poweredBy: "Powered by Tapik",
   domain: "tapik.online", // production domain
-  supportEmail: "support@tapik.ph", // placeholder
+  /**
+   * The business inbox (the Gmail account that also sends client emails). Public: the client
+   * portal's "email us" links, the home page's structured data, and the last-resort recipient
+   * of new messages when no admin email is set.
+   */
+  supportEmail: "tapiccard@gmail.com",
   adminAppName: "Tapik Studio", // what the admin side is called
   clientAppName: "Tapik", // what clients see in their portal
+  // Public business details, for search engines (the home page's structured data).
+  facebookUrl: "https://www.facebook.com/profile.php?id=61596702688762",
+  city: "Zamboanga City", // city only: no street address is published
 } as const;
 
 /** Production origin: "https://tapik.online". */

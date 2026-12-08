@@ -17,7 +17,7 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, deployed on Vercel. UI/UX
 
 ## Product Purpose
 
-The product is **Tapik** ("Your business card, one tap away."; *tapik* is Filipino for a light tap on the shoulder). The admin side is **Tapik Studio**; clients see **Tapik**. Name, tagline and placeholder domain `tapik.ph` live in `lib/brand.ts`. Public cards carry only a plain "Powered by Tapik" line, never the mark, so the client's brand leads.
+The product is **Tapik** ("Your business card, one tap away."; *tapik* is Filipino for a light tap on the shoulder). The admin side is **Tapik Studio**; clients see **Tapik**. Name, tagline and placeholder domain `tapik.ph` live in `lib/brand.ts`. Public cards carry only a plain "Powered by Tapik" line, never the mark, so the client's brand leads. The name in that line links to the home page (same look, opens in a new tab; hideable per card).
 
 Each business owner or agent gets one public page, the Digital Business Card, at `/c/[slug]`. It opens from an NFC tap, a QR scan or a link. Success is a visitor who calls, messages or saves the contact within seconds, and an admin who can build and publish a card without help.
 

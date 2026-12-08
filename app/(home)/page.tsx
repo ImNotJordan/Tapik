@@ -1,21 +1,53 @@
 import type { Metadata } from "next";
 import { Landing, type ReelCard } from "@/components/home/landing";
-import { BRAND } from "@/lib/brand";
+import { BRAND, SITE_URL } from "@/lib/brand";
 import { creditFor } from "@/lib/mock/credits";
 import { SEED_CARDS } from "@/lib/mock/seed";
 import "@/components/home/landing.css";
 
+// What people type into Google; the tagline stays the h1 and the share preview's title.
+const DESCRIPTION = `NFC and QR digital business cards for businesses across the Philippines. One tap opens your page: call, message, save the contact. Made in ${BRAND.city}.`;
+
 // The share picture is ./opengraph-image.tsx, kept in this route group so client cards never inherit it.
 export const metadata: Metadata = {
+  title: { absolute: `${BRAND.name}: NFC & Digital Business Cards in the Philippines` },
+  description: DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
     siteName: BRAND.name,
     title: `${BRAND.name}: ${BRAND.tagline}`,
-    description: "Digital business cards that open from an NFC tap, a QR code or a link. Made in Zamboanga City.",
+    description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
+};
+
+// Tells search engines who runs the site (schema.org). No street address: city only.
+// No logo yet: BRAND's wordmark is temporary, and Google wants a square image of 112px or more.
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: BRAND.name,
+      inLanguage: "en-PH",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: BRAND.name,
+      url: `${SITE_URL}/`,
+      description: DESCRIPTION,
+      email: BRAND.supportEmail,
+      sameAs: [BRAND.facebookUrl],
+      address: { "@type": "PostalAddress", addressLocality: BRAND.city, addressCountry: "PH" },
+      areaServed: { "@type": "Country", name: "Philippines" },
+    },
+  ],
 };
 
 function frame(src: string, alt: string) {
@@ -60,6 +92,10 @@ const CARDS: ReelCard[] = [
 export default function Home() {
   const published = new Set(SEED_CARDS.filter((card) => card.status === "published").map((card) => card.slug));
   return (
-    <Landing cards={CARDS.filter((card) => published.has(card.slug))} />
+    <>
+      {/* "<" escaped so no value can close the script tag (Next's JSON-LD guide). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
+      <Landing cards={CARDS.filter((card) => published.has(card.slug))} />
+    </>
   );
 }

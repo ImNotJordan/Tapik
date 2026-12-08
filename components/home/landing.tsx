@@ -87,7 +87,11 @@ export function Landing({ cards }: { cards: ReelCard[] }) {
             {headline}
             {rest ? <span>{rest}</span> : null}
           </h1>
-          <p className="lede">Scroll and tap inside the phone. Call, message, and save the contact, the same way the template library previews a card.</p>
+          <p className="lede">
+            {BRAND.name} makes NFC and QR business cards for businesses across the Philippines. One tap opens your page: call, message, save
+            the contact, see your photos, find your office. Made in {BRAND.city}.
+          </p>
+          <p className="lede lede-try">Try it: scroll and tap inside the phone.</p>
           <div className="cta">
             <button type="button" className="primary" onClick={ask}>
               Message us

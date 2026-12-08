@@ -1,6 +1,6 @@
 "use client";
 
-import { BRAND } from "@/lib/brand";
+import { BRAND, SITE_URL } from "@/lib/brand";
 import { Check, ChevronLeft, ChevronRight, Copy, FileText, Mail, Maximize2, Minus, Navigation, Phone, Plus, X } from "lucide-react";
 import { Dialog as D } from "radix-ui";
 import { createContext, useContext, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -729,9 +729,14 @@ export function CardFooter({ tone, className }: { tone: Tone; className?: string
   const { isHidden } = useCard();
   const L = useLabels();
   if (isHidden("poweredBy")) return <div className={cn("h-6", className)} />;
+  // Still a plain line (PRODUCT.md: no mark, the client's brand leads); the name opens our home page.
+  // A new tab, like the card's other links, so the card stays open (and the editor preview too).
   return (
     <footer className={cn("text-[13px]", T[tone].muted, className)}>
-      {L.poweredBy} <span className="font-semibold">{BRAND.name}</span>
+      {L.poweredBy}{" "}
+      <a href={`${SITE_URL}/`} target="_blank" rel="noopener" className="font-semibold underline-offset-2 hover:underline">
+        {BRAND.name}
+      </a>
     </footer>
   );
 }

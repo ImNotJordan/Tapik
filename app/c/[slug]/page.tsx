@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { getCardBySlug, getSlugRedirect, listPublishedSlugs } from "@/lib/services/public-cards";
 import { PublicCard } from "@/components/card/public-card";
+import { SEED_CARDS } from "@/lib/mock/seed";
+
+// The sample cards (the landing page links to them) are made-up people, some with invented licence
+// numbers. They open for anyone but stay out of search results. Matched by card id, so a real client
+// who happens to share a sample's name or link is still indexed.
+const SAMPLE_CARD_IDS = new Set(SEED_CARDS.map((card) => card.id));
 
 export async function generateStaticParams() {
   return (await listPublishedSlugs()).map((slug) => ({ slug }));
@@ -20,6 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
     description: subtitle || `${card.name}’s digital business card`,
     // One address per card, however it was opened (NFC tap, QR code, a link with tracking added).
     alternates: { canonical: `/c/${slug}` },
+    robots: SAMPLE_CARD_IDS.has(card.id) ? { index: false, follow: true } : undefined,
     openGraph: {
       url: `/c/${slug}`,
       title,

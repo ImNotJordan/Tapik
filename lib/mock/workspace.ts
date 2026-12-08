@@ -16,7 +16,7 @@ export const WORKSPACE = {
   brandColor: "#1D5C48",
   /** Placeholder until email sending is set up; the provider decides the real sender address. */
   senderEmail: `invites@${BRAND.domain}`,
-  /** Placeholder (lib/brand.ts): set a real inbox before clients use it. */
+  /** Where client replies go: the business inbox (lib/brand.ts). Production emails read settings/app.replyTo. */
   replyTo: BRAND.supportEmail,
   /** No phone line in emails or the portal (empty hides it). */
   phone: "",
