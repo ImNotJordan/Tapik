@@ -22,6 +22,7 @@ import { defineSecret, defineString } from "firebase-functions/params";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import nodemailer, { type Transporter } from "nodemailer";
 import { isEmulator } from "./params";
+import { BRAND } from "@/lib/brand";
 
 const SMTP_PASSWORD = defineSecret("SMTP_PASSWORD");
 const SMTP_HOST = defineString("SMTP_HOST", { default: "smtp.gmail.com" });
@@ -76,7 +77,10 @@ export const sendMail = onDocumentCreated({ document: "mail/{id}", secrets: [SMT
     const info = await smtp().sendMail({
       from: MAIL_FROM.value() || SMTP_USER.value(),
       to: mail.to,
-      replyTo: mail.replyTo,
+      // Replies land in the business inbox (owner's call, 2026-12-08), whatever sends the mail.
+      // Only an email that names its own reply address differs: a new message's notification
+      // replies to the customer who wrote it (lib/inquiry-mail.ts).
+      replyTo: mail.replyTo || BRAND.supportEmail,
       subject: mail.message.subject,
       text: mail.message.text,
       html: mail.message.html,

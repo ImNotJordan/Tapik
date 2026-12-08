@@ -45,13 +45,13 @@ export const sendSignInLink = onCall({ enforceAppCheck }, async (req) => {
 
   const origin = appOrigin(req.rawRequest.headers.origin);
   const link = await getAuth().generateSignInWithEmailLink(address, { url: `${origin}/portal/sign-in/finish`, handleCodeInApp: true });
-  const app = (await db.doc("settings/app").get()).data() as { company?: string; replyTo?: string } | undefined;
+  const app = (await db.doc("settings/app").get()).data() as { company?: string } | undefined;
   const company = app?.company ?? BRAND.name;
   const first = (client.name ?? "").trim().split(/\s+/)[0] || "there";
   const lines = [`Hi ${first},`, "Here's your link to sign in and edit your digital business card. It works once and expires after a few hours.", "Didn't ask for it? You can ignore this email; nothing changes."];
   await queueMail(`signin_${sha256(address).slice(0, 16)}_${Date.now()}`, {
     to: address,
-    replyTo: app?.replyTo,
+    // No replyTo: replies go to the business inbox (send-mail.ts), never a stored address.
     subject: `Your sign-in link for ${company}`,
     text: `${lines[0]}\n\n${lines[1]}\n\n${link}\n\n${lines[2]}\n\n${emailSentOnBehalf(company)}`,
     html: simpleHtml(lines, { label: "Sign in to edit my card", href: link }, emailSentOnBehalf(company)),

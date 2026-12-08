@@ -9,6 +9,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { BRAND } from "@/lib/brand";
 import { EmailError, sendEmail } from "@/lib/sales/email";
 import { fail, guard, readJson, ready } from "@/lib/sales/server";
 import { fixLinks, validEmail } from "@/lib/sales/shared";
@@ -50,7 +51,8 @@ export async function POST(req: NextRequest) {
       to: p.email,
       subject,
       text,
-      replyTo: validEmail(sender.replyTo) ? sender.replyTo : undefined,
+      // "Replies go to" in the sender details, else the business inbox (never the sending domain).
+      replyTo: validEmail(sender.replyTo) ? sender.replyTo : BRAND.supportEmail,
       idempotencyKey,
     });
     const prospect = await completeSend(p.id, { subject, body: text, resendId, sentFrom: sender.fromEmail }, admin.uid);

@@ -42,8 +42,9 @@ const OPEN = ["draft", "sent", "opened"];
 const mailReady = () => isEmulator || process.env.MAIL_ENABLED === "true";
 
 async function workspace() {
-  const d = (await db().doc("settings/app").get()).data() as { company?: string; replyTo?: string; adminName?: string; phone?: string } | undefined;
-  return { company: d?.company ?? BRAND.name, replyTo: d?.replyTo, phone: d?.phone };
+  // settings/app.replyTo is ignored: client replies go to the business inbox (send-mail.ts).
+  const d = (await db().doc("settings/app").get()).data() as { company?: string; adminName?: string; phone?: string } | undefined;
+  return { company: d?.company ?? BRAND.name, phone: d?.phone };
 }
 
 async function reserveSlug(tx: Transaction, base: string, cardId: string): Promise<string> {
@@ -176,7 +177,6 @@ async function inviteEmail(to: { name: string; email: string }, link: string, me
   const footer = `If the button doesn't work, paste the link into your browser. You're getting this because ${ws.company} set up a card for you. Not expecting it? You can ignore this email. ${emailSentOnBehalf(ws.company)}`;
   return {
     to: to.email,
-    replyTo: ws.replyTo,
     subject: subject?.trim() || "Your digital business card is ready to edit",
     text: `${lines.join("\n\n")}\n\nOpen my card editor: ${link}\n\n${after}\n\n${footer}`,
     html: simpleHtml([...lines], { label: "Open my card editor", href: link }, `${after} ${footer}`),

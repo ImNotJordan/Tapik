@@ -2,6 +2,7 @@
 
 import { ExternalLink, FileUp, Search, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { BRAND } from "@/lib/brand";
 import { SEARCH_COUNTS, TONES, TONE_LABEL, nameKey, validEmail, type BusinessDetails, type Prospect, type SenderDetails, type Tone } from "@/lib/sales/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -461,7 +462,7 @@ export function SenderDialog({
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("fromEmail", "Send from", { type: "email", placeholder: "sales@tapik.online", hint: "An address on your Resend-verified domain." })}
-          {text("replyTo", "Replies go to", { type: "email", placeholder: "your Gmail address" })}
+          {text("replyTo", "Replies go to", { type: "email", placeholder: BRAND.supportEmail, hint: `Leave blank for ${BRAND.supportEmail}.` })}
         </div>
         <div className="flex flex-col gap-2">
           <div>
