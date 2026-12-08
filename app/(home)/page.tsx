@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 // Tells search engines who runs the site (schema.org). No street address: city only.
-// No logo yet: BRAND's wordmark is temporary, and Google wants a square image of 112px or more.
+// The logo is the square Tapik mark (scripts/make-icons.mjs); Google wants 112px or more.
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -41,6 +41,7 @@ const JSON_LD = {
       "@id": `${SITE_URL}/#organization`,
       name: BRAND.name,
       url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/brand/tapik-icon-512.png`,
       description: DESCRIPTION,
       email: BRAND.supportEmail,
       sameAs: [BRAND.facebookUrl],

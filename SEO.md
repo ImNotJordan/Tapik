@@ -23,9 +23,10 @@ pages that match what people search for, a local presence, and links from other 
       hide it. (2026-12-08)
 - [x] **Structured data for the business.** Name, Zamboanga City (city only), tapiccard@gmail.com and the Facebook page.
       Details live in `lib/brand.ts` (`supportEmail`, `facebookUrl`, `city`). (2026-12-08)
-- [ ] **A real favicon.** The site still uses the default Next.js "N" icon, and Google shows the favicon next to the
-      site name in search results. Needs a Tapik icon (square, 48 px or larger).
-- [ ] **A logo in the structured data**, once a real logo exists (square, 112 px or larger).
+- [x] **A real favicon.** The Tapik mark (logo option C, "Signal-t") on a dark tile replaces the default Next.js
+      icon: browser tabs, iPhone home screen and Google's search results. (2026-12-08)
+- [x] **A logo in the structured data**: `public/brand/tapik-icon-512.png`. (2026-12-08)
+      All icons come from `node scripts/make-icons.mjs`; re-run it if the mark changes.
 
 ## 2. Content (biggest ranking lever)
 
