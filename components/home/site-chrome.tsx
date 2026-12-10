@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { TapikLogo } from "@/components/brand/tapik-logo";
 import { MessageDialog } from "@/components/home/message-dialog";
+import { AUDIENCE_LINKS } from "@/lib/audience-links";
 import { BRAND } from "@/lib/brand";
 
 /** One openly licensed photo on the page, for the footer's credits list. */
@@ -89,6 +90,14 @@ function SiteFooter({ credits }: { credits: SiteCredit[] }) {
           <AskButton className="text-link" />
           <Link href="/templates">Templates</Link>
           <Link href="/design">Style guide</Link>
+        </nav>
+        <nav aria-label="Cards for" className="foot-for">
+          <span>Cards for</span>
+          {AUDIENCE_LINKS.map((a) => (
+            <Link key={a.slug} href={`/for/${a.slug}`}>
+              {a.label}
+            </Link>
+          ))}
         </nav>
         {credits.length > 0 ? (
           <details className="credits">

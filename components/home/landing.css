@@ -565,6 +565,10 @@ html:has(.chrono) {
   padding: 12px 0 28px;
 }
 
+/* "Cards for" row: the audience pages (/for/…). */
+.foot .foot-for { grid-column: 1 / -1; flex-wrap: wrap; }
+.foot-for span { padding-right: 4px; color: var(--muted); font-size: 14px; }
+
 .credits { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
 .credits summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
 .credits ul { margin: 0; padding: 0 0 8px; list-style: none; display: flex; flex-direction: column; gap: 6px; }

@@ -56,6 +56,17 @@ const FEATURES: [keyof TemplateManifest["supports"], string][] = [
   ["promptDemo", "Chat-style introduction"],
 ];
 
+/** What every card has, whichever template it uses (PRODUCT.md, public card sections). */
+export const EVERY_CARD = [
+  "Call, message and email buttons",
+  "Messages by SMS, WhatsApp, Viber or Messenger",
+  "Save to contacts in one tap",
+  "Photo album",
+  "Map with directions",
+  "Social links",
+  "Opens from an NFC tap, a QR code or a link",
+];
+
 /** What this template can show beyond the basics every card has, in plain words. */
 export function templateFeatures(t: TemplateManifest): string[] {
   const list = FEATURES.filter(([key]) => t.supports[key]).map(([, label]) => label);

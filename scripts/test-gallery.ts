@@ -3,10 +3,13 @@
  * 1. Templates made for one client stay out of it; the parish sample names no real parish.
  * 2. Every gallery template has a sample card of its own and a poster picture.
  * 3. Category anchors are unique, and every template sits in exactly one section.
+ * 4. Audience pages (/for/…) only suggest gallery templates, and only claim what those templates support.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { AUDIENCE_LINKS } from "../lib/audience-links";
+import { AUDIENCE_PAGES, audiencePage, audienceTemplates } from "../lib/audiences";
 import { GALLERY_TEMPLATES, categorySlug, galleryByCategory, galleryTemplate, posterSrc, relatedTemplates, sampleCredits, templateFeatures } from "../lib/gallery";
 import { CATEGORIES, TEMPLATES } from "../templates/registry";
 import { TEMPLATE_PREVIEWS } from "../templates/previews";
@@ -86,4 +89,50 @@ test("photo credits are listed once each", () => {
   }
 });
 
-console.log(`\n${passed} passed (${GALLERY_TEMPLATES.length} templates in the gallery)`);
+test("every audience link has a page, and the slugs are unique and URL-safe", () => {
+  assert.equal(AUDIENCE_PAGES.length, AUDIENCE_LINKS.length);
+  const slugs = AUDIENCE_PAGES.map((a) => a.slug);
+  assert.equal(new Set(slugs).size, slugs.length);
+  for (const slug of slugs) assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, slug);
+  assert.equal(audiencePage("nope"), undefined);
+  assert.equal(audiencePage("real-estate-agents")?.label, "Real estate agents");
+});
+
+test("audience pages suggest only gallery templates, each once, and what they claim is supported", () => {
+  for (const a of AUDIENCE_PAGES) {
+    const ids = a.picks.map((p) => p.id);
+    assert.equal(new Set(ids).size, ids.length, `${a.slug}: a template is suggested twice`);
+    assert.ok(ids.length >= 3, `${a.slug}: fewer than 3 designs`);
+    assert.equal(audienceTemplates(a).length, ids.length, `${a.slug}: suggests a template that is not in the gallery`);
+    for (const p of a.picks) {
+      const t = galleryTemplate(p.id)!;
+      for (const key of p.uses ?? []) assert.ok(t.supports[key], `${a.slug}: ${p.id} does not support ${key}`);
+    }
+  }
+});
+
+test("audience sentences that name a template list it, and it supports the feature", () => {
+  for (const a of AUDIENCE_PAGES) {
+    for (const job of a.jobs) {
+      const named = GALLERY_TEMPLATES.filter((t) => job.body.includes(t.name)).map((t) => t.id);
+      assert.deepEqual([...(job.ids ?? [])].sort(), named.sort(), `${a.slug} / ${job.title}: ids and named templates differ`);
+      for (const id of job.ids ?? []) {
+        const t = galleryTemplate(id);
+        assert.ok(t, `${a.slug} / ${job.title}: ${id} is not in the gallery`);
+        if (job.feature) assert.ok(t.supports[job.feature], `${a.slug} / ${job.title}: ${id} does not support ${job.feature}`);
+      }
+    }
+  }
+});
+
+test("audience copy has no prices or figures (not confirmed) and fits search results", () => {
+  for (const a of AUDIENCE_PAGES) {
+    const text = JSON.stringify(a);
+    assert.doesNotMatch(text, /₱|PHP\s?\d|\bprices?\b|\bfree\b|\d+\s?%|\bdiscount/i, a.slug);
+    assert.equal(a.jobs.length, 6, `${a.slug}: ${a.jobs.length} jobs leave a gap in the rows of three`);
+    assert.ok(a.title.length <= 65, `${a.slug}: title is ${a.title.length} characters`);
+    assert.ok(a.description.length >= 120 && a.description.length <= 210, `${a.slug}: description is ${a.description.length} characters`);
+  }
+});
+
+console.log(`\n${passed} passed (${GALLERY_TEMPLATES.length} templates in the gallery, ${AUDIENCE_PAGES.length} audience pages)`);

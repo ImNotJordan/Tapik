@@ -6,8 +6,9 @@ import type { TemplateManifest } from "@/templates/types";
 /**
  * One template in the gallery grid: its poster, name and who it suits. Links to the template's page.
  * `eager`: the tile is in the first row, where the largest picture on first load sits.
+ * `blurb`: replaces "who it suits", e.g. why it fits the audience page it sits on.
  */
-export function TemplateTile({ t, eager = false }: { t: TemplateManifest; eager?: boolean }) {
+export function TemplateTile({ t, eager = false, blurb }: { t: TemplateManifest; eager?: boolean; blurb?: string }) {
   return (
     <Link href={`/templates/${t.id}`} className="tpl-tile">
       <span className="tpl-poster">
@@ -25,7 +26,7 @@ export function TemplateTile({ t, eager = false }: { t: TemplateManifest; eager?
         {t.name}
         {t.isNew ? <span className="tpl-new">New</span> : null}
       </span>
-      <span className="tpl-for">{t.bestFor}</span>
+      <span className="tpl-for">{blurb ?? t.bestFor}</span>
     </Link>
   );
 }

@@ -7,6 +7,7 @@ import { TemplateTile } from "@/components/home/template-tile";
 import { JsonLd, breadcrumbs } from "@/components/seo/json-ld";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import {
+  EVERY_CARD,
   GALLERY_TEMPLATES,
   categorySlug,
   galleryTemplate,
@@ -16,17 +17,6 @@ import {
   templateFeatures,
 } from "@/lib/gallery";
 import { getTheme } from "@/templates/registry";
-
-/** What every card has, whichever template it uses (PRODUCT.md, public card sections). */
-const EVERY_CARD = [
-  "Call, message and email buttons",
-  "Messages by SMS, WhatsApp, Viber or Messenger",
-  "Save to contacts in one tap",
-  "Photo album",
-  "Map with directions",
-  "Social links",
-  "Opens from an NFC tap, a QR code or a link",
-];
 
 // params is read at the top, not inside <Suspense>: an id outside the gallery (a client-made or
 // held-back template) gets a real 404, and generateMetadata reads the same id. Every gallery id is

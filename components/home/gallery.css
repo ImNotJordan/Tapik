@@ -1,4 +1,5 @@
-/* The public template gallery (/templates) and each template's page (/templates/[id]).
+/* The public template gallery (/templates), each template's page (/templates/[id])
+   and the audience pages (/for/[audience]).
    Sits inside .chrono, so it inherits the home page's colors, type and buttons (landing.css). */
 
 .gallery,
@@ -49,7 +50,9 @@
 }
 
 .gallery-group h2,
-.gallery-ask h2 {
+.gallery-ask h2,
+.aud-jobs h2,
+.aud-every h2 {
   margin: 0 0 20px;
   font-size: clamp(1.6rem, 3.4vw, 2.4rem);
   font-weight: 700;
@@ -195,7 +198,8 @@
   letter-spacing: -0.02em;
 }
 
-.tpl-body ul {
+.tpl-body ul,
+.aud-every ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -204,13 +208,15 @@
   gap: 8px;
 }
 
-.tpl-body li {
+.tpl-body li,
+.aud-every li {
   position: relative;
   padding-left: 22px;
   color: var(--muted);
 }
 
-.tpl-body li::before {
+.tpl-body li::before,
+.aud-every li::before {
   content: "";
   position: absolute;
   left: 2px;
@@ -294,11 +300,53 @@
 .tpl-all { margin: 28px 0 0; }
 .tpl-all .text-link { padding-left: 0; color: #7dcea8; }
 
+/* ---------- Audience pages (/for/…) ---------- */
+
+.aud .tpl-note { margin-top: 20px; }
+
+/* The home hero centres its buttons; here they sit under left-aligned text. */
+.aud .cta { justify-content: flex-start; }
+
+.aud-jobs,
+.aud-every { padding-top: 72px; }
+
+.aud-jobs dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 40px;
+}
+
+.aud-jobs dl > div {
+  padding-top: 16px;
+  border-top: 1px solid #21382f;
+}
+
+.aud-jobs dt {
+  margin-bottom: 6px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.aud-jobs dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Two columns of the every-card list on wide screens (its bullets are the .tpl-body ones). */
+.aud-every ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 40px;
+}
+
 @media (max-width: 980px) {
   .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 860px) {
+  .aud-jobs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .tpl-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "stage" "body";
@@ -315,6 +363,10 @@
   .tpl-name { font-size: 16px; }
   .tpl-for { font-size: 13.5px; }
   .gallery-ask { padding: 24px 20px; }
+  .aud-jobs dl,
+  .aud-every ul { grid-template-columns: minmax(0, 1fr); }
+  .aud-jobs,
+  .aud-every { padding-top: 56px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

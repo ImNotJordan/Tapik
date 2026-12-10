@@ -32,14 +32,15 @@ pages that match what people search for, a local presence, and links from other 
 
 - [ ] **Pricing page**
 - [ ] **"How NFC business cards work" page with a FAQ**
-- [ ] **One page per audience**, each showing matching template examples:
-  - [ ] Real estate agents
-  - [ ] Clinics and doctors
-  - [ ] Cafés and restaurants
-  - [ ] Churches and community groups
+- [x] **One page per audience**, each showing matching template examples (2026-12-10). Copy lives in
+  `lib/audiences.ts`; `npm run test:gallery` checks every claim against the templates. Linked from the footer.
+  - [x] Real estate agents: `/for/real-estate-agents`
+  - [x] Clinics and doctors: `/for/clinics-and-doctors`
+  - [x] Cafés and restaurants: `/for/cafes-and-restaurants`
+  - [x] Churches and community groups: `/for/churches-and-community-groups`
 - [x] **Public template gallery**: `/templates`, plus one page per template with a live sample card and
   its colour themes. Client-made templates (DMV Gates, Hyacinth Executive) are left out. (2026-12-08)
-- [ ] Add each new page to `app/sitemap.ts` (gallery and its template pages: done)
+- [ ] Add each new page to `app/sitemap.ts` (gallery, template pages and audience pages: done)
 
 ## 3. Off-site (owner)
 
