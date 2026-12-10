@@ -52,7 +52,7 @@ pages that match what people search for, a local presence, and links from other 
 - [x] Check the business details in Google's Rich Results Test (search.google.com/test/rich-results) (2026-12-10):
       Organization valid. Two optional warnings (street address, postal code) are expected: the site shows the city only.
 - [ ] **Google Business Profile** for Tapik in Zamboanga City; ask happy clients for reviews
-- [ ] Link to tapik.online from the Facebook page
+- [x] Link to tapik.online from the Facebook page (2026-12-10: About → Links, public)
 - [ ] Link from marketplace listings and local directories
 - [ ] In 2–4 weeks, check Search Console for the searches people actually use, and write pages for them
 
