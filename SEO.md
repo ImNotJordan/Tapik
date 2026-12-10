@@ -44,8 +44,11 @@ pages that match what people search for, a local presence, and links from other 
 
 ## 3. Off-site (owner)
 
-- [ ] Submit `https://tapik.online/sitemap.xml` in Google Search Console
-- [ ] After section 1 is live: Search Console → URL Inspection → `https://tapik.online/` → Request indexing
+- [x] Submit `https://tapik.online/sitemap.xml` in Google Search Console (2026-12-10). It first showed "Sitemap could not be
+      read", a common first-time glitch; the file itself checks out. If it doesn't show Success with 28 pages within a few
+      days, remove it (⋮ → Remove sitemap) and submit it again.
+- [x] After section 1 is live: Search Console → URL Inspection → `https://tapik.online/` → Request indexing (2026-12-10;
+      also `/templates` and the four `/for/…` pages)
 - [ ] Check the business details in Google's Rich Results Test (search.google.com/test/rich-results)
 - [ ] **Google Business Profile** for Tapik in Zamboanga City; ask happy clients for reviews
 - [ ] Link to tapik.online from the Facebook page
