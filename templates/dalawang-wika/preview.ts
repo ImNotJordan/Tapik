@@ -6,7 +6,7 @@ import { manifest } from "./manifest";
 const base = makePreview(manifest, {
   name: "Mark Anthony dela Cruz",
   title: "Licensed Financial Advisor",
-  company: "Tala Life Advisors",
+  company: "Masinop Life Advisors",
   credential: "IC License No. 2026-11408",
   quote: "Plan while you’re healthy, so your family never has to worry.",
   description:
@@ -21,20 +21,20 @@ const base = makePreview(manifest, {
       chips: ["Pagpaplano sa pagreretiro", "Plano sa pag-aaral", "Proteksyon sa kalusugan at malubhang sakit", "Seguro sa buhay", "Pagpaplano ng mana", "Plano para sa pamilyang OFW"],
     },
   },
-  bookingUrl: "https://talalife.ph/book/markdelacruz",
+  bookingUrl: "https://masinoplife.ph/book/markdelacruz",
   phone: "+63 917 555 0142",
   messageChannel: "viber",
-  email: "mark.delacruz@talalife.ph",
-  address: "3F Tala Building, Mayor Jaldon Street, Zamboanga City",
+  email: "mark.delacruz@masinoplife.ph",
+  address: "3F Masinop Building, Mayor Jaldon Street, Zamboanga City",
   mapLat: 6.9068,
   mapLng: 122.0779,
   logoUrl: "/mock/dalawang-wika/logo.svg",
-  logoAlt: "Tala Life Advisors",
+  logoAlt: "Masinop Life Advisors",
   links: [
-    ["facebook", "https://facebook.com/markdelacruz.tala"],
+    ["facebook", "https://facebook.com/markdelacruz.masinop"],
     ["linkedin", "https://linkedin.com/in/markanthonydelacruz"],
-    ["viber", "https://vb.me/markdelacruztala", "Viber"],
-    ["website", "https://talalife.ph"],
+    ["viber", "https://vb.me/markdelacruzmasinop", "Viber"],
+    ["website", "https://masinoplife.ph"],
   ],
   team: [
     ["ta", null, "Teresita Arquiza", "Agency Director"],
@@ -49,7 +49,7 @@ const base = makePreview(manifest, {
 const album = [
   ...photos(base.card.id, "boardroom", [
     ["white-meeting-room.jpg", "Our consultation room, third floor", "Long white table and chairs in a bright meeting room"],
-    ["office-lobby.jpg", "Building lobby, ask the guard for Tala", "Office building lobby with a reception counter"],
+    ["office-lobby.jpg", "Building lobby, ask the guard for Masinop", "Office building lobby with a reception counter"],
   ]),
   ...photos(base.card.id, "law", [
     ["fountain-pen-on-letter.jpg", "Signing day for an education plan", "Fountain pen resting on a handwritten letter"],

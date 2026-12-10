@@ -40,6 +40,13 @@ test("the parish sample is in the gallery and names no real parish", () => {
   for (const real of ["San Isidro", "sanisidro", "Pulilan"]) assert.ok(!text.includes(real), real);
 });
 
+test("no sample card borrows the Tala brand", () => {
+  // Dalawang Wika and Boardroom once used "Tala", a real Philippine lending brand, for a financial adviser and an
+  // insurer. They are now Masinop Life Advisors and Tanglaw Insurance Group.
+  for (const [id, preview] of Object.entries(TEMPLATE_PREVIEWS)) assert.doesNotMatch(JSON.stringify(preview), /\btala\b|tala(life|insurance)/i, id);
+  assert.doesNotMatch(fs.readFileSync(path.join(process.cwd(), "public/mock/dalawang-wika/logo.svg"), "utf8"), /\btala\b/i);
+});
+
 test("unknown ids are not in the gallery", () => {
   assert.equal(galleryTemplate("nope"), undefined);
   assert.equal(galleryTemplate(""), undefined);
