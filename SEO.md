@@ -30,7 +30,9 @@ pages that match what people search for, a local presence, and links from other 
 
 ## 2. Content (biggest ranking lever)
 
-- [ ] **Pricing page**
+- [x] **Pricing page** at `/pricing` (2026-12-10). Prices come from the admin (Settings → Templates & pricing), with
+      the same rule used to charge, so the page never needs editing by hand. Hidden designs are left out. Changes show
+      within about 15 minutes. The card itself says "message us": it has no price in the admin.
 - [ ] **"How NFC business cards work" page with a FAQ**
 - [x] **One page per audience**, each showing matching template examples (2026-12-10). Copy lives in
   `lib/audiences.ts`; `npm run test:gallery` checks every claim against the templates. Linked from the footer.
@@ -51,7 +53,10 @@ pages that match what people search for, a local presence, and links from other 
       also `/templates` and the four `/for/…` pages)
 - [x] Check the business details in Google's Rich Results Test (search.google.com/test/rich-results) (2026-12-10):
       Organization valid. Two optional warnings (street address, postal code) are expected: the site shows the city only.
-- [ ] **Google Business Profile** for Tapik in Zamboanga City; ask happy clients for reviews
+- [x] **Google Business Profile** for Tapik in Zamboanga City (set up 2026-12-10): service business, address hidden.
+      Logo, cover and two product photos are in `tapik-logos/` (not in the repo).
+  - [ ] Verification finished (Google reviews the video or code; usually a few days)
+  - [ ] Ask happy clients for reviews (Profile → Ask for reviews → share the link; no rewards for reviews)
 - [x] Link to tapik.online from the Facebook page (2026-12-10: About → Links, public)
 - [ ] Link from marketplace listings and local directories
 - [ ] In 2–4 weeks, check Search Console for the searches people actually use, and write pages for them

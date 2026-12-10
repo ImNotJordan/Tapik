@@ -4,11 +4,15 @@
  * 2. Every gallery template has a sample card of its own and a poster picture.
  * 3. Category anchors are unique, and every template sits in exactly one section.
  * 4. Audience pages (/for/…) only suggest gallery templates, and only claim what those templates support.
+ * 5. The price list (/pricing) shows what clients are charged, from the admin's settings.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { AUDIENCE_LINKS } from "../lib/audience-links";
+import { templatePricing } from "../lib/entitlements";
+import { cleanOverrides, priceList, type PublicPricing } from "../lib/price-list";
+import { PRICING } from "../lib/pricing";
 import { AUDIENCE_PAGES, audiencePage, audienceTemplates } from "../lib/audiences";
 import { GALLERY_TEMPLATES, categorySlug, galleryByCategory, galleryTemplate, posterSrc, relatedTemplates, sampleCredits, templateFeatures } from "../lib/gallery";
 import { CATEGORIES, TEMPLATES } from "../templates/registry";
@@ -133,6 +137,46 @@ test("audience copy has no prices or figures (not confirmed) and fits search res
     assert.ok(a.title.length <= 65, `${a.slug}: title is ${a.title.length} characters`);
     assert.ok(a.description.length >= 120 && a.description.length <= 210, `${a.slug}: description is ${a.description.length} characters`);
   }
+});
+
+const BASE: PublicPricing = { defaultTemplateId: "keepsake", overrides: {}, disabledTemplates: [] };
+const listedIds = (l: ReturnType<typeof priceList>) => [...l.included, ...l.paid.flatMap((g) => g.templates)].map((t) => t.id);
+
+test("the price list shows every gallery template once, the Default first and included", () => {
+  const list = priceList(BASE);
+  const ids = listedIds(list);
+  assert.equal(ids.length, GALLERY_TEMPLATES.length);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(list.included[0]?.id, "keepsake");
+  for (const t of TEMPLATES.filter((x) => x.clientMade)) assert.ok(!ids.includes(t.id), `${t.id} is client-made`);
+});
+
+test("prices are the ones clients are charged (templatePricing), cheapest group first", () => {
+  const list = priceList(BASE);
+  assert.deepEqual(
+    list.paid.map((g) => g.price),
+    [...new Set(list.paid.map((g) => g.price))].sort((a, b) => a - b),
+  );
+  for (const g of list.paid) for (const t of g.templates) assert.equal(templatePricing(t.id, BASE).price, g.price, t.id);
+  assert.deepEqual(list.paid.map((g) => g.price), [PRICING.standardPrice, PRICING.proPrice]);
+});
+
+test("the admin's overrides, Default and hidden templates change the price list", () => {
+  const list = priceList({ defaultTemplateId: "folio", overrides: { landmark: { tier: "paid", price: 249 }, reel: { tier: "free" } }, disabledTemplates: ["commit", "folio"] });
+  assert.equal(list.included[0].id, "folio", "the Default stays listed even when hidden");
+  assert.ok(list.included.some((t) => t.id === "reel"));
+  assert.ok(!list.included.some((t) => t.id === "keepsake"), "keepsake is paid once it isn't the Default");
+  assert.deepEqual(list.paid[0], { price: 249, templates: [galleryTemplate("landmark")] });
+  assert.ok(!listedIds(list).includes("commit"), "a template hidden from clients isn't offered");
+});
+
+test("stored overrides are cleaned before they reach the page", () => {
+  assert.deepEqual(
+    cleanOverrides({ a: { tier: "paid", price: 350 }, b: { tier: "paid", price: -5 }, c: { tier: "paid", price: "99" }, d: { tier: "free", price: 10 }, e: { tier: "gold" }, f: null }),
+    { a: { tier: "paid", price: 350 }, b: { tier: "paid" }, c: { tier: "paid" }, d: { tier: "free" } },
+  );
+  assert.deepEqual(cleanOverrides(undefined), {});
+  assert.deepEqual(cleanOverrides("nope"), {});
 });
 
 console.log(`\n${passed} passed (${GALLERY_TEMPLATES.length} templates in the gallery, ${AUDIENCE_PAGES.length} audience pages)`);

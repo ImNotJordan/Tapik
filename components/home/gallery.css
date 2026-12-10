@@ -333,6 +333,52 @@
   color: var(--muted);
 }
 
+/* ---------- Pricing (/pricing) ---------- */
+
+.price-wait { margin: 56px 0 0; color: var(--muted); }
+
+.price-group h2 span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.price-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #21382f;
+}
+
+.price-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 24px;
+  padding: 4px 0;
+  border-bottom: 1px solid #21382f;
+}
+
+.chrono .price-rows a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.chrono .price-rows a:hover,
+.chrono .price-inline:hover { color: #7dcea8; }
+.price-rows span { color: var(--muted); font-size: 15px; }
+
+.chrono .price-inline {
+  text-decoration: underline;
+  text-decoration-color: #3f6152;
+  text-underline-offset: 0.2em;
+}
+
 /* Two columns of the every-card list on wide screens (its bullets are the .tpl-body ones). */
 .aud-every ul {
   display: grid;
@@ -367,6 +413,7 @@
   .aud-every ul { grid-template-columns: minmax(0, 1fr); }
   .aud-jobs,
   .aud-every { padding-top: 56px; }
+  .price-rows li { grid-template-columns: minmax(0, 1fr); padding: 4px 0 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
