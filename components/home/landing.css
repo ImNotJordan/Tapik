@@ -565,8 +565,13 @@ html:has(.chrono) {
   padding: 12px 0 28px;
 }
 
+/* Footer links wrap as whole links on phones instead of pushing the page sideways. */
+.foot nav { flex-wrap: wrap; }
+.foot nav a,
+.foot nav button { white-space: nowrap; }
+
 /* "Cards for" row: the audience pages (/for/…). */
-.foot .foot-for { grid-column: 1 / -1; flex-wrap: wrap; }
+.foot .foot-for { grid-column: 1 / -1; }
 .foot-for span { padding-right: 4px; color: var(--muted); font-size: 14px; }
 
 .credits { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }

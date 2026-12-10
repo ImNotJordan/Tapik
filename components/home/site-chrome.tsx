@@ -49,9 +49,11 @@ export function AskButton({ note, className = "primary", children = "Message us"
   );
 }
 
+type SitePage = "templates" | "pricing" | "how";
+
 /** The site header. `current` marks the page the visitor is on. */
-export function SiteNav({ current }: { current?: "templates" | "pricing" }) {
-  const here = (page: "templates" | "pricing") => (current === page ? "page" : undefined);
+export function SiteNav({ current }: { current?: SitePage }) {
+  const here = (page: SitePage) => (current === page ? "page" : undefined);
   return (
     <header className="nav">
       <TapikLogo href="/" size="md" />
@@ -63,7 +65,9 @@ export function SiteNav({ current }: { current?: "templates" | "pricing" }) {
           Pricing
         </Link>
         <Link href="/#samples">Sample cards</Link>
-        <Link href="/#opens">How it opens</Link>
+        <Link href="/how-it-works" aria-current={here("how")}>
+          How it works
+        </Link>
       </nav>
       <div className="nav-actions">
         <AskButton />
@@ -78,7 +82,9 @@ export function SiteNav({ current }: { current?: "templates" | "pricing" }) {
             Pricing
           </Link>
           <Link href="/#samples">Sample cards</Link>
-          <Link href="/#opens">How it opens</Link>
+          <Link href="/how-it-works" aria-current={here("how")}>
+            How it works
+          </Link>
           <AskButton />
         </div>
       </details>
@@ -96,6 +102,7 @@ function SiteFooter({ credits }: { credits: SiteCredit[] }) {
           <AskButton className="text-link" />
           <Link href="/templates">Templates</Link>
           <Link href="/pricing">Pricing</Link>
+          <Link href="/how-it-works">How it works</Link>
           <Link href="/design">Style guide</Link>
         </nav>
         <nav aria-label="Cards for" className="foot-for">

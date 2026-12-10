@@ -5,6 +5,7 @@
  * 3. Category anchors are unique, and every template sits in exactly one section.
  * 4. Audience pages (/for/…) only suggest gallery templates, and only claim what those templates support.
  * 5. The price list (/pricing) shows what clients are charged, from the admin's settings.
+ * 6. /how-it-works names no prices and keeps to the owner's answers on payment and renewal.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,6 +13,7 @@ import path from "node:path";
 import { AUDIENCE_LINKS } from "../lib/audience-links";
 import { templatePricing } from "../lib/entitlements";
 import { cleanOverrides, priceList, type PublicPricing } from "../lib/price-list";
+import { FAQ, HOW_DESCRIPTION, HOW_TITLE, ORDER_STEPS, TAP_STEPS } from "../lib/how-it-works";
 import { PRICING } from "../lib/pricing";
 import { AUDIENCE_PAGES, audiencePage, audienceTemplates } from "../lib/audiences";
 import { GALLERY_TEMPLATES, categorySlug, galleryByCategory, galleryTemplate, posterSrc, relatedTemplates, sampleCredits, templateFeatures } from "../lib/gallery";
@@ -177,6 +179,19 @@ test("stored overrides are cleaned before they reach the page", () => {
   );
   assert.deepEqual(cleanOverrides(undefined), {});
   assert.deepEqual(cleanOverrides("nope"), {});
+});
+
+test("how-it-works names no prices, keeps to the owner's answers and fits search results", () => {
+  const text = JSON.stringify({ TAP_STEPS, ORDER_STEPS, FAQ });
+  // Prices come from the admin and live on /pricing.
+  assert.doesNotMatch(text, /₱|PHP\s?\d|\d+\s?%|\bdiscount/i);
+  // Owner, 2026-12-10: the card isn't paid by GCash, and there is no renewal fee (but no "forever" promise either).
+  assert.doesNotMatch(text, /gcash|forever|lifetime|unlimited/i);
+  assert.equal(new Set(FAQ.map((f) => f.q)).size, FAQ.length);
+  assert.equal(TAP_STEPS.length % 4, 0, "steps sit in rows of four");
+  assert.equal(ORDER_STEPS.length % 4, 0, "steps sit in rows of four");
+  assert.ok(HOW_TITLE.length <= 65, `title is ${HOW_TITLE.length} characters`);
+  assert.ok(HOW_DESCRIPTION.length >= 120 && HOW_DESCRIPTION.length <= 210, `description is ${HOW_DESCRIPTION.length} characters`);
 });
 
 console.log(`\n${passed} passed (${GALLERY_TEMPLATES.length} templates in the gallery, ${AUDIENCE_PAGES.length} audience pages)`);

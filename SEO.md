@@ -33,7 +33,10 @@ pages that match what people search for, a local presence, and links from other 
 - [x] **Pricing page** at `/pricing` (2026-12-10). Prices come from the admin (Settings → Templates & pricing), with
       the same rule used to charge, so the page never needs editing by hand. Hidden designs are left out. Changes show
       within about 15 minutes. The card itself says "message us": it has no price in the admin.
-- [ ] **"How NFC business cards work" page with a FAQ**
+- [x] **"How NFC business cards work" page with a FAQ** at `/how-it-works` (2026-12-10). Copy lives in
+      `lib/how-it-works.ts`, with the owner's answers on payment (bank transfer or InstaPay, Maya, cash), delivery,
+      timing (about 1 to 3 days in the city) and renewal (none). Prices stay on `/pricing`; `npm run test:gallery`
+      fails if a price, GCash or a "forever" promise appears. Linked from the menu and the footer.
 - [x] **One page per audience**, each showing matching template examples (2026-12-10). Copy lives in
   `lib/audiences.ts`; `npm run test:gallery` checks every claim against the templates. Linked from the footer.
   - [x] Real estate agents: `/for/real-estate-agents`
