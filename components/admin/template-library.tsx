@@ -151,8 +151,12 @@ export function TemplateLibrary() {
                 return;
               }
               patchLibrary({ disabledTemplates: on ? lib.disabledTemplates.filter((x) => x !== id) : [...lib.disabledTemplates, id] });
-              toast.success(on ? `${selected.manifest.name} is available to clients` : `${selected.manifest.name} is hidden from clients`, {
-                description: on ? undefined : usage(id) ? `${usage(id)} card${usage(id) === 1 ? " keeps" : "s keep"} using it.` : "Cards already using it don’t change.",
+              // Gallery designs also leave or return to the public site, which reads this list with a cache of about
+              // 15 minutes (lib/services/public-gallery.ts). Designs made for one client are never on it.
+              const site = selected.manifest.clientMade ? "" : on ? `Back on ${BRAND.domain} within about 15 minutes.` : `It leaves ${BRAND.domain} within about 15 minutes.`;
+              const cards = on ? "" : usage(id) ? `${usage(id)} card${usage(id) === 1 ? " keeps" : "s keep"} using it.` : "Cards already using it don’t change.";
+              toast.success(on ? `${selected.manifest.name} is available again` : `${selected.manifest.name} is hidden`, {
+                description: [site, cards].filter(Boolean).join(" ") || undefined,
               });
             }}
             onMakeDefault={() => setDialog("default")}
@@ -441,8 +445,13 @@ function SidePanel({
         ) : (
           <>
             <Toggle
-              label="Available for new cards"
-              description={hidden && usage ? `Hidden. ${usage} card${usage === 1 ? " still uses" : "s still use"} it.` : `${usage} card${usage === 1 ? "" : "s"} use it now.`}
+              // A gallery design is on the public site too (/templates, /pricing…); one made for a single client never is.
+              label={item.manifest.clientMade ? "Available for new cards" : "Show on the website and for new cards"}
+              description={
+                hidden
+                  ? `Hidden from ${item.manifest.clientMade ? "" : "the website and "}new cards.${usage ? ` ${usage} card${usage === 1 ? " still uses" : "s still use"} it.` : ""}`
+                  : `${usage} card${usage === 1 ? " uses" : "s use"} it now.`
+              }
               checked={!hidden}
               disabled={!hydrated}
               onCheckedChange={onToggleAvailable}
