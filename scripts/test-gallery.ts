@@ -7,6 +7,8 @@
  * 5. The price list (/pricing) shows what clients are charged, from the admin's settings. While it loads, a
  *    skeleton in the default list's shape shows, with no prices.
  * 6. /how-it-works names no prices and keeps to the owner's answers on payment and renewal.
+ * 7. Designs the admin hid from clients leave every public list (gallery, related, audience picks, price
+ *    list, sitemap) by one rule. While the lists load, skeletons in the full gallery's shape show, with no words.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -16,11 +18,22 @@ import { templatePricing } from "../lib/entitlements";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PriceSkeleton } from "../components/home/price-skeleton";
+import { DEFAULT_GALLERY_SHAPE, GallerySkeleton, SkeletonTiles, textShape } from "../components/home/gallery-skeleton";
 import { DEFAULT_PRICE_SHAPE, cleanOverrides, priceList, priceListShape, type PublicPricing } from "../lib/price-list";
 import { FAQ, HOW_DESCRIPTION, HOW_TITLE, ORDER_STEPS, TAP_STEPS } from "../lib/how-it-works";
 import { PRICING } from "../lib/pricing";
 import { AUDIENCE_PAGES, audiencePage, audienceTemplates } from "../lib/audiences";
-import { GALLERY_TEMPLATES, categorySlug, galleryByCategory, galleryTemplate, posterSrc, relatedTemplates, sampleCredits, templateFeatures } from "../lib/gallery";
+import {
+  GALLERY_TEMPLATES,
+  categorySlug,
+  galleryByCategory,
+  galleryTemplate,
+  posterSrc,
+  relatedTemplates,
+  sampleCredits,
+  shownTemplates,
+  templateFeatures,
+} from "../lib/gallery";
 import { CATEGORIES, TEMPLATES } from "../templates/registry";
 import { TEMPLATE_PREVIEWS } from "../templates/previews";
 
@@ -221,6 +234,83 @@ test("how-it-works names no prices, keeps to the owner's answers and fits search
   assert.equal(ORDER_STEPS.length % 4, 0, "steps sit in rows of four");
   assert.ok(HOW_TITLE.length <= 65, `title is ${HOW_TITLE.length} characters`);
   assert.ok(HOW_DESCRIPTION.length >= 120 && HOW_DESCRIPTION.length <= 210, `description is ${HOW_DESCRIPTION.length} characters`);
+});
+
+const ids = (list: readonly { id: string }[]) => list.map((t) => t.id);
+
+test("designs the admin hid leave the public lists; the Default always stays", () => {
+  assert.deepEqual(ids(shownTemplates({ defaultTemplateId: "keepsake", disabledTemplates: [] })), ids(GALLERY_TEMPLATES));
+  const hidden = ["commit", "landmark", "folio"];
+  const shown = shownTemplates({ defaultTemplateId: "folio", disabledTemplates: [...hidden, "no-such-design", "dmv-gates"] });
+  assert.deepEqual(
+    ids(shown),
+    ids(GALLERY_TEMPLATES).filter((id) => id === "folio" || !hidden.includes(id)),
+    "the gallery's order, minus the hidden ones; the Default stays even if listed",
+  );
+  assert.ok(!ids(shown).includes("dmv-gates"), "a client-made template never shows");
+
+  // Every list on the public pages draws from the designs on show.
+  const sections = galleryByCategory(shown);
+  assert.deepEqual(sections.flatMap((g) => ids(g.templates)).sort(), ids(shown).sort());
+  assert.ok(sections.every((g) => g.templates.length > 0), "a category with every design hidden disappears");
+  for (const t of shown) for (const r of relatedTemplates(t, 4, shown)) assert.ok(ids(shown).includes(r.id), `${t.id} suggests hidden ${r.id}`);
+  assert.ok(!shown.some((t) => relatedTemplates(t, 4, shown).some((r) => r.id === "commit" || r.id === "landmark")));
+  for (const a of AUDIENCE_PAGES) {
+    const picks = ids(audienceTemplates(a, shown).map((p) => p.t));
+    assert.deepEqual(picks, ids(audienceTemplates(a).map((p) => p.t)).filter((id) => ids(shown).includes(id)), a.slug);
+  }
+  // /pricing uses the same rule.
+  const settings = { defaultTemplateId: "folio", overrides: {}, disabledTemplates: hidden };
+  assert.deepEqual(listedIds(priceList(settings)).sort(), ids(shownTemplates(settings)).sort());
+});
+
+test("the public pages list designs only through the designs on show", () => {
+  const read = (file: string) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  for (const file of ["app/(home)/templates/page.tsx", "app/(home)/templates/[id]/page.tsx", "app/(home)/for/[audience]/page.tsx", "app/sitemap.ts"]) {
+    assert.match(read(file), /getShownTemplates\(\)/, `${file} reads the designs on show`);
+  }
+  for (const file of ["app/(home)/templates/page.tsx", "app/(home)/for/[audience]/page.tsx", "app/sitemap.ts"]) {
+    assert.doesNotMatch(read(file), /GALLERY_TEMPLATES/, `${file} lists the whole gallery`);
+  }
+  // The template page prerenders every gallery id (generateStaticParams) and checks the hidden list itself.
+  assert.equal(read("app/(home)/templates/[id]/page.tsx").match(/GALLERY_TEMPLATES/g)?.length, 2);
+});
+
+test("the gallery skeletons have the full gallery's shape, and no names or descriptions", () => {
+  // Same letters (so the same width), no words.
+  assert.equal(textShape("Real estate agents, brokers."), "Rael aeestt ,aegnst .bekorrs");
+  assert.equal(textShape("  two  spaces "), "  otw  acepss ");
+  assert.deepEqual(
+    DEFAULT_GALLERY_SHAPE.map((g) => [g.category, g.tiles.map((t) => t.blurb)]),
+    galleryByCategory().map((g) => [g.category, g.templates.map((t) => t.bestFor)]),
+  );
+
+  const html = renderToStaticMarkup(createElement(GallerySkeleton));
+  assert.equal(html.replace(/<[^>]+>/g, ""), "Loading designs…");
+  assert.match(html, /<div aria-hidden="true">/);
+  assert.equal(html.match(/class="sk-tile"/g)?.length, GALLERY_TEMPLATES.length);
+  assert.equal(html.match(/sk-chip/g)?.length, DEFAULT_GALLERY_SHAPE.length);
+  assert.equal(html.match(/tpl-new/g)?.length ?? 0, GALLERY_TEMPLATES.filter((t) => t.isNew).length, "a New badge where the tile has one");
+  // Every shape is a name's or description's letters sorted, the New badge, or a category name (on the
+  // category links) or its count.
+  const unescape = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const shapes = [...html.matchAll(/data-shape="([^"]*)"/g)].map((m) => unescape(m[1]));
+  const allowed = new Set([
+    "New",
+    ...DEFAULT_GALLERY_SHAPE.flatMap((g) => [g.category, String(g.tiles.length), ...g.tiles.flatMap((t) => [textShape(t.name), textShape(t.blurb)])]),
+  ]);
+  for (const shape of shapes) assert.ok(allowed.has(shape), `skeleton shows "${shape}"`);
+  for (const t of GALLERY_TEMPLATES) {
+    // A one-word name already in letter order (Reel) keeps its letters; every other name is scrambled.
+    if (textShape(t.name) !== t.name) assert.ok(!html.includes(t.name), `skeleton names ${t.name}`);
+    assert.ok(!html.includes(t.bestFor), `skeleton has ${t.id}'s description`);
+  }
+
+  // Tiles: one per design, each bar the shape of its text, a badge only where there is one.
+  const tiles = renderToStaticMarkup(createElement(SkeletonTiles, { tiles: [{ name: "Zed", isNew: true, blurb: "Ab cd." }, { name: "Bo", blurb: "Efg" }] }));
+  assert.equal(tiles.match(/class="sk-tile"/g)?.length, 2);
+  assert.equal(tiles.match(/tpl-new/g)?.length, 1);
+  for (const shape of ["Zde", "Ab .cd", "Bo", "Efg"]) assert.ok(tiles.includes(`data-shape="${shape}"`), shape);
 });
 
 console.log(`\n${passed} passed (${GALLERY_TEMPLATES.length} templates in the gallery, ${AUDIENCE_PAGES.length} audience pages)`);

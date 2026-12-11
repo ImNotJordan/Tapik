@@ -5,7 +5,7 @@
  * The settings themselves are read by lib/services/public-pricing.ts.
  */
 import { templatePricing, type PricingSettings } from "@/lib/entitlements";
-import { GALLERY_TEMPLATES } from "@/lib/gallery";
+import { shownTemplates } from "@/lib/gallery";
 import { PRICING } from "@/lib/pricing";
 import type { PricingOverrides } from "@/lib/types";
 import type { TemplateManifest } from "@/templates/types";
@@ -21,7 +21,7 @@ export type PriceList = {
 };
 
 export function priceList(s: PublicPricing): PriceList {
-  const shown = GALLERY_TEMPLATES.filter((t) => t.id === s.defaultTemplateId || !s.disabledTemplates.includes(t.id));
+  const shown = shownTemplates(s);
   const included: TemplateManifest[] = [];
   const byPrice = new Map<number, TemplateManifest[]>();
   for (const t of shown) {

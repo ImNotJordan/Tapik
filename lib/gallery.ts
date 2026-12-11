@@ -1,7 +1,8 @@
 /**
  * The public template gallery (/templates): which templates it shows and how it describes them.
  * Built from the manifests, so a new template appears here once it has a poster
- * (scripts/template-posters.ts). Prices are not shown until the owner confirms them.
+ * (scripts/template-posters.ts). The public pages leave out the ones the admin hid from clients
+ * (shownTemplates; the settings are read by lib/services/public-gallery.ts).
  * Every sample card here is public and indexed: its people, businesses and links must be made up.
  */
 import { creditFor, type PhotoCredit } from "@/lib/mock/credits";
@@ -17,23 +18,37 @@ export function galleryTemplate(id: string): TemplateManifest | undefined {
   return GALLERY_TEMPLATES.find((t) => t.id === id);
 }
 
+/** What the public pages need from the admin's settings to know which designs to show. */
+export type GalleryVisibility = { defaultTemplateId: string; disabledTemplates: readonly string[] };
+
+/**
+ * The gallery templates the public pages show (/templates, each template's page, /for/…, /pricing and
+ * the sitemap): all of them except the ones the admin hid from clients (Studio → Templates). The
+ * Default always shows; the Studio won't let it be hidden either.
+ */
+export function shownTemplates(v: GalleryVisibility): TemplateManifest[] {
+  return GALLERY_TEMPLATES.filter((t) => t.id === v.defaultTemplateId || !v.disabledTemplates.includes(t.id));
+}
+
 /** "Real estate" → "real-estate", for section anchors. */
 export function categorySlug(category: TemplateCategory): string {
   return category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
 /** Gallery sections in the studio library's category order; empty categories are left out. */
-export function galleryByCategory(): { category: TemplateCategory; slug: string; templates: TemplateManifest[] }[] {
+export function galleryByCategory(
+  templates: readonly TemplateManifest[] = GALLERY_TEMPLATES,
+): { category: TemplateCategory; slug: string; templates: TemplateManifest[] }[] {
   return CATEGORIES.map((category) => ({
     category,
     slug: categorySlug(category),
-    templates: GALLERY_TEMPLATES.filter((t) => t.category === category),
+    templates: templates.filter((t) => t.category === category),
   })).filter((group) => group.templates.length > 0);
 }
 
-/** Other gallery templates in the same category, for "More like this". */
-export function relatedTemplates(t: TemplateManifest, limit = 4): TemplateManifest[] {
-  return GALLERY_TEMPLATES.filter((other) => other.category === t.category && other.id !== t.id).slice(0, limit);
+/** Other templates in the same category, for "More like this", from `pool` (the designs on show). */
+export function relatedTemplates(t: TemplateManifest, limit = 4, pool: readonly TemplateManifest[] = GALLERY_TEMPLATES): TemplateManifest[] {
+  return pool.filter((other) => other.category === t.category && other.id !== t.id).slice(0, limit);
 }
 
 const FEATURES: [keyof TemplateManifest["supports"], string][] = [

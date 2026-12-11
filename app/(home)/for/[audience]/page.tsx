@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SkeletonFrame, SkeletonTiles, tileShape } from "@/components/home/gallery-skeleton";
 import { AskButton, SiteNav, SiteShell } from "@/components/home/site-chrome";
 import { TemplateTile } from "@/components/home/template-tile";
 import { JsonLd, breadcrumbs } from "@/components/seo/json-ld";
-import { AUDIENCE_PAGES, audiencePage, audienceTemplates } from "@/lib/audiences";
+import { AUDIENCE_PAGES, audiencePage, audienceTemplates, type AudiencePage } from "@/lib/audiences";
 import { BRAND, SITE_URL } from "@/lib/brand";
-import { EVERY_CARD, GALLERY_TEMPLATES } from "@/lib/gallery";
+import { EVERY_CARD } from "@/lib/gallery";
+import { getShownTemplates } from "@/lib/services/public-gallery";
 
-// Same as /templates/[id]: params is read at the top so an unknown audience gets a real 404 and
-// generateMetadata reads the same slug. Every audience is prerendered (generateStaticParams).
+// Same as /templates/[id]: params is read at the top so an unknown audience gets the not-found page
+// (status 200 with noindex on the first visit to that address, a stored 404 after) and
+// generateMetadata reads the same slug. Every audience is prerendered (generateStaticParams); only the
+// suggested designs wait for the request, to leave out any the admin hid (Picks).
 export const instant = false;
 
 export function generateStaticParams() {
@@ -34,7 +39,6 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
   const { audience } = await params;
   const a = audiencePage(audience);
   if (!a) notFound();
-  const picks = audienceTemplates(a);
 
   return (
     <SiteShell>
@@ -54,13 +58,9 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
 
         <section id="designs" className="gallery-group" aria-labelledby="designs-h">
           <h2 id="designs-h">{a.picksHeading}</h2>
-          <ul className="gallery-grid">
-            {picks.map(({ t, why }, i) => (
-              <li key={t.id}>
-                <TemplateTile t={t} blurb={why} eager={i < 4} />
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<PicksSkeleton a={a} />}>
+            <Picks a={a} />
+          </Suspense>
           <p className="tpl-note">Open a design to try it live and switch its colors. The people and businesses on the samples are made up.</p>
         </section>
 
@@ -93,10 +93,33 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
 
         <p className="tpl-all">
           <Link href="/templates" className="text-link">
-            See all {GALLERY_TEMPLATES.length} templates
+            See all templates
           </Link>
         </p>
       </main>
     </SiteShell>
+  );
+}
+
+/** The audience's suggested designs that are on show (not hidden by the admin), each with why it fits. */
+async function Picks({ a }: { a: AudiencePage }) {
+  const picks = audienceTemplates(a, await getShownTemplates());
+  return (
+    <ul className="gallery-grid">
+      {picks.map(({ t, why }, i) => (
+        <li key={t.id}>
+          <TemplateTile t={t} blurb={why} eager={i < 4} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The suggestions while they load, in the shape they have when nothing is hidden. */
+function PicksSkeleton({ a }: { a: AudiencePage }) {
+  return (
+    <SkeletonFrame label="Loading designs…">
+      <SkeletonTiles tiles={audienceTemplates(a).map((p) => tileShape(p.t, p.why))} />
+    </SkeletonFrame>
   );
 }

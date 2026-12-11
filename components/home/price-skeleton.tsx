@@ -10,7 +10,7 @@ import { DEFAULT_PRICE_SHAPE, type PriceListShape } from "@/lib/price-list";
 export function PriceSkeleton({ shape = DEFAULT_PRICE_SHAPE }: { shape?: PriceListShape }) {
   const count = (n: number) => Array.from({ length: n }, (_, i) => i);
   return (
-    <div className="price-skel">
+    <div className="skel">
       <p className="sr-only">Loading prices…</p>
       <div aria-hidden="true">
         {shape.included > 0 ? (

@@ -6,7 +6,7 @@
  * numbers, clients or reviews (PRODUCT.md).
  */
 import { AUDIENCE_LINKS, type AudienceSlug } from "@/lib/audience-links";
-import { galleryTemplate } from "@/lib/gallery";
+import { GALLERY_TEMPLATES } from "@/lib/gallery";
 import type { TemplateManifest } from "@/templates/types";
 
 export type SupportKey = keyof TemplateManifest["supports"];
@@ -233,10 +233,16 @@ export function audiencePage(slug: string): AudiencePage | undefined {
   return AUDIENCE_PAGES.find((a) => a.slug === slug);
 }
 
-/** The page's picks as gallery templates; a pick that has left the gallery is skipped (and fails the test). */
-export function audienceTemplates(a: AudiencePage): { t: TemplateManifest; why: string }[] {
+/**
+ * The page's picks among `shown` (the designs on show; every gallery template if not given). A pick that has
+ * left the gallery is skipped (and fails the test); one the admin hid is skipped until it is shown again.
+ */
+export function audienceTemplates(
+  a: AudiencePage,
+  shown: readonly TemplateManifest[] = GALLERY_TEMPLATES,
+): { t: TemplateManifest; why: string }[] {
   return a.picks.flatMap((p) => {
-    const t = galleryTemplate(p.id);
+    const t = shown.find((s) => s.id === p.id);
     return t ? [{ t, why: p.why }] : [];
   });
 }

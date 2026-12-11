@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { GallerySkeleton } from "@/components/home/gallery-skeleton";
 import { AskButton, SiteNav, SiteShell } from "@/components/home/site-chrome";
 import { TemplateTile } from "@/components/home/template-tile";
 import { JsonLd, breadcrumbs } from "@/components/seo/json-ld";
 import { BRAND, SITE_URL } from "@/lib/brand";
-import { GALLERY_TEMPLATES, galleryByCategory } from "@/lib/gallery";
+import { galleryByCategory } from "@/lib/gallery";
+import { getShownTemplates } from "@/lib/services/public-gallery";
 
+// No count of designs here or in the intro: the admin can hide designs, and this text is prerendered.
 const TITLE = "Digital business card templates";
-const DESCRIPTION = `${GALLERY_TEMPLATES.length} NFC and QR business card designs for real estate, clinics, cafés, churches, companies and creatives in the Philippines. Open any one to try it live.`;
+const DESCRIPTION =
+  "NFC and QR business card designs for real estate, clinics, cafés, churches, companies and creatives in the Philippines. Open any one to try it live.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -17,7 +22,6 @@ export const metadata: Metadata = {
 };
 
 export default function TemplatesPage() {
-  const groups = galleryByCategory();
   return (
     <SiteShell>
       <JsonLd data={breadcrumbs(SITE_URL, [[BRAND.name, "/"], ["Templates"]])} />
@@ -26,30 +30,14 @@ export default function TemplatesPage() {
         <header className="gallery-head">
           <h1>Templates for your card</h1>
           <p className="lede">
-            {GALLERY_TEMPLATES.length} designs. Each opens on the phone with your name, photos and buttons to call, message and save your
-            contact. Open one to try it live and switch its colors. Pick the one you like and we set up your card in it.
+            Each design opens on the phone with your name, photos and buttons to call, message and save your contact. Open one to try it
+            live and switch its colors. Pick the one you like and we set up your card in it.
           </p>
-          <nav className="gallery-jump" aria-label="Categories">
-            {groups.map((g) => (
-              <a key={g.slug} href={`#${g.slug}`}>
-                {g.category} <span>{g.templates.length}</span>
-              </a>
-            ))}
-          </nav>
         </header>
 
-        {groups.map((g, gi) => (
-          <section key={g.slug} id={g.slug} className="gallery-group" aria-labelledby={`${g.slug}-h`}>
-            <h2 id={`${g.slug}-h`}>{g.category}</h2>
-            <ul className="gallery-grid">
-              {g.templates.map((t, i) => (
-                <li key={t.id}>
-                  <TemplateTile t={t} eager={gi === 0 && i < 4} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <Suspense fallback={<GallerySkeleton />}>
+          <Gallery />
+        </Suspense>
 
         <section className="gallery-ask" aria-labelledby="ask-h">
           <h2 id="ask-h">Not sure which one?</h2>
@@ -58,5 +46,34 @@ export default function TemplatesPage() {
         </section>
       </main>
     </SiteShell>
+  );
+}
+
+/** The designs on show (not hidden by the admin), by category, with a link to each category. */
+async function Gallery() {
+  const groups = galleryByCategory(await getShownTemplates());
+  return (
+    <>
+      <nav className="gallery-jump" aria-label="Categories">
+        {groups.map((g) => (
+          <a key={g.slug} href={`#${g.slug}`}>
+            {g.category} <span>{g.templates.length}</span>
+          </a>
+        ))}
+      </nav>
+
+      {groups.map((g, gi) => (
+        <section key={g.slug} id={g.slug} className="gallery-group" aria-labelledby={`${g.slug}-h`}>
+          <h2 id={`${g.slug}-h`}>{g.category}</h2>
+          <ul className="gallery-grid">
+            {g.templates.map((t, i) => (
+              <li key={t.id}>
+                <TemplateTile t={t} eager={gi === 0 && i < 4} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   );
 }
