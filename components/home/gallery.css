@@ -335,7 +335,52 @@
 
 /* ---------- Pricing (/pricing) ---------- */
 
-.price-wait { margin: 56px 0 0; color: var(--muted); }
+/* Loading skeleton (components/home/price-skeleton.tsx): the real list's boxes with grey bars, sized
+   to the text they stand in for, so the page doesn't move when the list arrives. */
+.price-skel {
+  --skeleton-base: rgb(255 255 255 / 0.06);
+  --skeleton-hi: rgb(255 255 255 / 0.12);
+}
+
+.price-skel .skeleton { display: block; border-radius: 8px; }
+
+/* Same type size as the section headings, one line tall. */
+.sk-h2 {
+  width: min(100%, 10em);
+  height: 1.1em;
+  margin: 0 0 20px;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+}
+
+.sk-h2.sk-price { width: min(100%, 7.5em); }
+
+.sk-tile { display: flex; flex-direction: column; gap: 4px; }
+.price-skel .sk-fill { height: 100%; border-radius: 0; }
+
+/* A bar centred in one line of the text it stands in for: its font size comes from that text's class
+   (.tpl-name, .tpl-for; rows get 15px from .price-rows span), so it follows the phone sizes too.
+   The px margin is the fallback for browsers without the lh unit. */
+.sk-line,
+.sk-row-text {
+  height: 0.75em;
+  margin: 4px 0;
+  margin-block: calc((1lh - 0.75em) / 2);
+}
+
+.sk-line { width: 45%; }
+.sk-for { width: 80%; }
+
+.sk-cell { min-height: 44px; display: flex; align-items: center; }  /* as tall as the row's link */
+.sk-row-name { width: min(70%, 140px); height: 16px; }
+.sk-lines { display: flex; flex-direction: column; }
+.sk-row-text { width: min(100%, 420px); }
+.price-skel .sk-wrap { display: none; }
+
+/* Names and descriptions differ in length, so the bars do too. */
+.price-skel li:nth-child(3n + 2) .sk-row-name { width: min(55%, 110px); }
+.price-skel li:nth-child(3n) .sk-row-name { width: min(62%, 124px); }
+.price-skel li:nth-child(3n + 2) .sk-row-text:first-child { width: min(100%, 360px); }
+.price-skel li:nth-child(3n) .sk-row-text:first-child { width: min(100%, 300px); }
 
 .price-group h2 span {
   margin-left: 8px;
@@ -469,6 +514,9 @@
   .aud-jobs,
   .aud-every { padding-top: 56px; }
   .price-rows li { grid-template-columns: minmax(0, 1fr); padding: 4px 0 12px; }
+  /* On phones about three in four descriptions wrap to a second line (measured at 390px). */
+  .price-skel .sk-wrap { display: block; width: 55%; }
+  .price-skel li:nth-child(4n) .sk-wrap { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

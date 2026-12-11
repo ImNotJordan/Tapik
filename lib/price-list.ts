@@ -6,6 +6,7 @@
  */
 import { templatePricing, type PricingSettings } from "@/lib/entitlements";
 import { GALLERY_TEMPLATES } from "@/lib/gallery";
+import { PRICING } from "@/lib/pricing";
 import type { PricingOverrides } from "@/lib/types";
 import type { TemplateManifest } from "@/templates/types";
 
@@ -34,6 +35,22 @@ export function priceList(s: PublicPricing): PriceList {
     paid: [...byPrice].sort(([a], [b]) => a - b).map(([price, templates]) => ({ price, templates })),
   };
 }
+
+/** Counts only: how many designs are included, and how many sit at each price, cheapest first. */
+export type PriceListShape = { included: number; groups: number[] };
+
+export function priceListShape(list: PriceList): PriceListShape {
+  return { included: list.included.length, groups: list.paid.map((g) => g.templates.length) };
+}
+
+/**
+ * The list's shape under the code's defaults (lib/pricing.ts), drawn by the loading skeleton so the
+ * page barely moves when the admin's list arrives. Use the counts only, never these prices: the admin's
+ * may differ, and a price on the page must be the one the client is charged.
+ */
+export const DEFAULT_PRICE_SHAPE: PriceListShape = priceListShape(
+  priceList({ defaultTemplateId: PRICING.defaultTemplateId, overrides: {}, disabledTemplates: [] }),
+);
 
 /** Keeps only well-formed overrides from the stored settings, so a bad value never shows as a price. */
 export function cleanOverrides(raw: unknown): PricingOverrides {

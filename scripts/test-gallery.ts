@@ -4,7 +4,8 @@
  * 2. Every gallery template has a sample card of its own and a poster picture.
  * 3. Category anchors are unique, and every template sits in exactly one section.
  * 4. Audience pages (/for/…) only suggest gallery templates, and only claim what those templates support.
- * 5. The price list (/pricing) shows what clients are charged, from the admin's settings.
+ * 5. The price list (/pricing) shows what clients are charged, from the admin's settings. While it loads, a
+ *    skeleton in the default list's shape shows, with no prices.
  * 6. /how-it-works names no prices and keeps to the owner's answers on payment and renewal.
  */
 import assert from "node:assert/strict";
@@ -12,7 +13,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { AUDIENCE_LINKS } from "../lib/audience-links";
 import { templatePricing } from "../lib/entitlements";
-import { cleanOverrides, priceList, type PublicPricing } from "../lib/price-list";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PriceSkeleton } from "../components/home/price-skeleton";
+import { DEFAULT_PRICE_SHAPE, cleanOverrides, priceList, priceListShape, type PublicPricing } from "../lib/price-list";
 import { FAQ, HOW_DESCRIPTION, HOW_TITLE, ORDER_STEPS, TAP_STEPS } from "../lib/how-it-works";
 import { PRICING } from "../lib/pricing";
 import { AUDIENCE_PAGES, audiencePage, audienceTemplates } from "../lib/audiences";
@@ -186,6 +190,24 @@ test("stored overrides are cleaned before they reach the page", () => {
   );
   assert.deepEqual(cleanOverrides(undefined), {});
   assert.deepEqual(cleanOverrides("nope"), {});
+});
+
+test("the pricing skeleton has the default list's shape, and no prices or names", () => {
+  const defaults = priceList({ defaultTemplateId: PRICING.defaultTemplateId, overrides: {}, disabledTemplates: [] });
+  assert.deepEqual(DEFAULT_PRICE_SHAPE, priceListShape(defaults));
+  assert.ok(DEFAULT_PRICE_SHAPE.included >= 1 && DEFAULT_PRICE_SHAPE.groups.length >= 1);
+
+  const html = renderToStaticMarkup(createElement(PriceSkeleton));
+  // The only words are for screen readers; the bars themselves are hidden from them.
+  assert.equal(html.replace(/<[^>]+>/g, ""), "Loading prices…");
+  assert.match(html, /<div aria-hidden="true">/);
+  assert.equal(html.match(/class="sk-tile"/g)?.length, DEFAULT_PRICE_SHAPE.included);
+  assert.equal(html.match(/sk-row-name/g)?.length, DEFAULT_PRICE_SHAPE.groups.reduce((a, b) => a + b, 0));
+
+  // Another shape draws its own counts, and a list with nothing included draws no tile row.
+  const other = renderToStaticMarkup(createElement(PriceSkeleton, { shape: { included: 0, groups: [2, 1] } }));
+  assert.equal(other.match(/class="sk-tile"/g), null);
+  assert.equal(other.match(/sk-row-name/g)?.length, 3);
 });
 
 test("how-it-works names no prices, keeps to the owner's answers and fits search results", () => {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PriceSkeleton } from "@/components/home/price-skeleton";
 import { AskButton, SiteNav, SiteShell } from "@/components/home/site-chrome";
 import { TemplateTile } from "@/components/home/template-tile";
 import { JsonLd, breadcrumbs } from "@/components/seo/json-ld";
@@ -39,7 +40,7 @@ export default function PricingPage() {
           </p>
         </header>
 
-        <Suspense fallback={<p className="price-wait">Loading prices…</p>}>
+        <Suspense fallback={<PriceSkeleton />}>
           <PriceSections />
         </Suspense>
 
