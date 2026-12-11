@@ -45,7 +45,8 @@ pages that match what people search for, a local presence, and links from other 
   - [x] Churches and community groups: `/for/churches-and-community-groups`
 - [x] **Public template gallery**: `/templates`, plus one page per template with a live sample card and
   its colour themes. Client-made templates (DMV Gates, Hyacinth Executive) are left out. (2026-12-08)
-- [ ] Add each new page to `app/sitemap.ts` (gallery, template pages and audience pages: done)
+- [x] Add each new page to `app/sitemap.ts`: gallery, template pages, audience pages, Pricing and How it works
+      (2026-12-11; 30 addresses). Keep adding new public pages there.
 
 ## 3. Off-site (owner)
 
