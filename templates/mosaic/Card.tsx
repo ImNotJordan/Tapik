@@ -10,6 +10,7 @@ import { usePrimaryCta, type PrimaryCta } from "@/components/card/extras";
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, QuoteBlock, SectionStyle, T, type SectionStyleValue } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import type { TemplateProps } from "../types";
 import { MosaicHero, useMosaicPhotos } from "./sections/hero";
@@ -54,6 +55,7 @@ export default function MosaicCard({ bundle, tokens, mode }: TemplateProps) {
     map: () => <QuietMap />,
     contact: () => <ContactRules withSocials={sections[sections.indexOf("contact") + 1] === "socials"} />,
     socials: () => <SocialRules />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
   };
   // Social links right after Contact join its ruled list instead of starting a new one.
   const order = sections.filter((k, i) => !(k === "socials" && sections[i - 1] === "contact"));

@@ -22,6 +22,7 @@ import {
   SocialLinks,
   type HeadingProps,
 } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { ServiceRoute } from "./sections/route";
 
@@ -80,6 +81,7 @@ export default function TransitCard({ bundle, tokens, mode }: TemplateProps) {
     socials: () => <SocialLinks tone="background" variant="icons" />,
     photos: () => <PhotoAlbum tone="background" layout="carousel" />,
     map: () => <MapBlock tone="background" title={L.office} />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <OrgChartBlock tone="background" />,
   };
 

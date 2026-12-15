@@ -26,7 +26,7 @@ service cloud.firestore {
         'backgroundFocalPoint', 'overlayOpacity', 'logoUrl', 'logoDarkUrl', 'logoAlt',
         'hours', 'services', 'serviceAreas', 'bookingUrl', 'bookingLabel', 'bookingNote', 'expertiseChips',
         'tagline', 'eyebrow', 'department', 'employeeId', 'event', 'statusChip', 'translations',
-        'stackRows', 'githubUsername', 'promptDemo', 'sectionOrder', 'hiddenSections',
+        'stackRows', 'githubUsername', 'promptDemo', 'inquiryForm', 'sectionOrder', 'hiddenSections',
         'orgChart'];
     }
 

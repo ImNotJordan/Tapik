@@ -12,6 +12,7 @@ import { usePrimaryCta, useEvent, type PrimaryCta } from "@/components/card/extr
 import { useLabels } from "@/components/card/labels";
 import { NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import type { TemplateProps } from "../types";
 import { Countdown, HeroPanel } from "./sections/hero";
@@ -78,6 +79,7 @@ export default function OpeningNightCard({ bundle, tokens, mode }: TemplateProps
       </Titled>
     ),
     about: () => <AboutBlock tone="surface" heading />,
+    inquiry: () => <InquiryFormBlock tone="surface" />,
     save: () => <SaveButton />,
   };
 

@@ -10,6 +10,7 @@ import { FitLine } from "@/components/card/fit-line";
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, CardImage, Logo } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, OrgChartBlock, QuoteBlock, SectionStyle, T, type SectionStyleValue } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { FilmStrip } from "./sections/film-strip";
 import { SocialRows } from "./sections/social-rows";
@@ -82,6 +83,7 @@ export default function ReelCard({ bundle, tokens, mode }: TemplateProps) {
     socials: () => <SocialRows />,
     photos: () => <FilmStrip />,
     map: () => <MapBlock tone="background" title={L.lang === "en" ? "Studio" : L.office} mapClassName="!rounded-none !h-52 @3xl:!h-64" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <OrgChartBlock tone="background" title={L.lang === "en" ? "Crew" : L.team} />,
   };
 

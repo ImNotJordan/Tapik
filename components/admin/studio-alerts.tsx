@@ -58,7 +58,7 @@ function registerWorker() {
 }
 
 async function showBrowserNotice(item: Inquiry) {
-  const title = "New message";
+  const title = item.cardId ? `New message on ${item.cardName || "a card"}’s card` : "New message";
   const options: NotificationOptions = {
     body: item.note.trim() ? `${item.name}: ${item.note.trim()}` : `${item.name} · ${item.contact}`,
     tag: `inquiry-${item.id}`,

@@ -20,6 +20,7 @@ import {
   SocialLinks,
   type HeadingProps,
 } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { NextGathering } from "./sections/next-gathering";
 
@@ -88,6 +89,7 @@ export default function FaithCommunityCard({ bundle, tokens, mode }: TemplatePro
     ),
     photos: () => <PhotoAlbum tone="background" layout="grid" />,
     map: () => <MapBlock tone="background" title={L.findUs} />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <OrgChartBlock tone="background" />,
   };
 

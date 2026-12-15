@@ -9,6 +9,7 @@ import { ShareButton, StickyActionBar } from "@/components/card/actions";
 import { useLabels } from "@/components/card/labels";
 import { CardImage, Logo, Monogram } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, PhotoAlbum, QuoteBlock, SectionStyle } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { LedgerActions, LedgerHeading, LedgerSocials, LedgerTeam } from "./sections/ledger";
 
@@ -74,6 +75,8 @@ export default function NoirLedgerCard({ bundle, tokens, mode }: TemplateProps) 
         return <MapBlock tone="background" mapClassName="!rounded-none grayscale" />;
       case "orgChart":
         return <LedgerTeam n={n} />;
+      case "inquiry":
+        return <InquiryFormBlock tone="background" />;
     }
   };
 

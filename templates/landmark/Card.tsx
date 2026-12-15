@@ -11,6 +11,7 @@ import { FitLine } from "@/components/card/fit-line";
 import { useLabels } from "@/components/card/labels";
 import { CardImage, Logo } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, OrgChartBlock, PhotoAlbum, QuoteBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 
 /* Sections that sit on the dark band (surface). */
@@ -55,6 +56,8 @@ export default function LandmarkCard({ bundle, tokens, mode }: TemplateProps) {
     about: () => <AboutBlock tone="background" />,
     contact: () => <ContactList tone="background" variant="large" />,
     socials: () => <SocialLinks tone="background" variant="chips" />,
+    // Not on the band: it sits on the color field like Contact.
+    inquiry: () => <InquiryFormBlock tone="background" />,
     photos: () => <PhotoAlbum tone="surface" layout="carousel" />,
     map: () => <MapBlock tone="surface" />,
     orgChart: () => <OrgChartBlock tone="surface" />,

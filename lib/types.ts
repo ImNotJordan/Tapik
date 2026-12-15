@@ -12,7 +12,8 @@ export type ReorderableSection =
   | "socials"
   | "photos"
   | "map"
-  | "orgChart";
+  | "orgChart"
+  | "inquiry";
 
 /** Header elements the admin can hide (they keep a fixed position). */
 export type HeaderElement = "backgroundPhoto" | "logo" | "agentPhoto" | "poweredBy";
@@ -87,6 +88,27 @@ export type CardTranslations = { fil?: { title?: string; quote?: string; descrip
 
 /** One row of a tech stack table, e.g. Frontend → "Next.js · React · Tailwind" (Commit). */
 export type StackRow = { label: string; value: string };
+
+/**
+ * The contact form on the public card (Details tab). Visitors send a name, a way to reply,
+ * an optional topic and a message; it is emailed to the card's Email (or the client's
+ * account email) and kept in Studio > Messages. Off until `enabled`.
+ */
+export type InquiryForm = {
+  enabled: boolean;
+  /** Heading, e.g. "What are you working on?". Empty: "Send a message". */
+  title?: string;
+  /** Line under the heading. */
+  intro?: string;
+  /** Small pill next to the heading, e.g. "1 day response". */
+  responseNote?: string;
+  /** Name of the dropdown, e.g. "Industry". Used only when `topics` has options. */
+  topicLabel?: string;
+  /** Dropdown options. Empty: no dropdown. */
+  topics?: string[];
+  /** Send button text. Empty: "Send message". */
+  buttonLabel?: string;
+};
 
 /** The chat in Prompt's hero: what the client asked, the builder's reply, and the result line. */
 export type PromptDemo = { ask: string; replyLines: string[]; resultLabel?: string };
@@ -170,6 +192,8 @@ export type Card = {
   githubUsername?: string;
   /** The chat shown in Prompt's hero. Empty: the cover photo shows instead. */
   promptDemo?: PromptDemo;
+  /** Contact form section (Details tab). */
+  inquiryForm?: InquiryForm;
   /** The look before an approved template request applied a new one, so the client can Undo. Functions only. */
   previousLook?: PreviousLook;
 

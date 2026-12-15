@@ -13,6 +13,7 @@ import { usePrimaryCta, type PrimaryCta } from "@/components/card/extras";
 import { useLabels } from "@/components/card/labels";
 import { CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, BreakableEmail, CardFooter } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import { cropStyle } from "@/components/ui/image-tools";
 import type { TemplateProps } from "../types";
@@ -30,6 +31,8 @@ const TITLES: Record<Exclude<ReorderableSection, "quote">, string> = {
   orgChart: "Team",
   contact: "Contact",
   socials: "Social",
+  // Fallback only: the contact form shows the heading its owner wrote.
+  inquiry: "Message",
 };
 
 /** Colors derived from the theme tokens. The label tint stays AA on the sheet and its grid lines. */
@@ -94,6 +97,11 @@ export default function BlueprintCard({ bundle, tokens, mode }: TemplateProps) {
         orgChart: () => <TeamDiagram n={num} title={title} />,
         contact: () => <ContactSheet n={num} title={title} withSocials={mergeSocials} />,
         socials: () => <ContactSheet n={num} title={title} socialsOnly />,
+        inquiry: () => (
+          <Numbered n={num}>
+            <InquiryFormBlock tone="background" />
+          </Numbered>
+        ),
       };
       return <div key={key}>{node[key]()}</div>;
     });

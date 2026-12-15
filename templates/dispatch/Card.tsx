@@ -11,6 +11,7 @@ import { usePrimaryCta, useServiceAreas, useStatusChip } from "@/components/card
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, CardImage, NameText } from "@/components/card/primitives";
 import { CardFooter, ContactList, PhotoAlbum, QuoteBlock, SectionHeading, SectionStyle, SocialLinks, type HeadingProps } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import type { TemplateProps } from "../types";
 import { RouteMap } from "./sections/route";
@@ -72,6 +73,8 @@ export default function DispatchCard({ bundle, mode }: TemplateProps) {
         return <Contact />;
       case "socials":
         return <Socials />;
+      case "inquiry":
+        return <InquiryFormBlock tone="background" />;
     }
   };
 

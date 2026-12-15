@@ -1,5 +1,6 @@
 /**
- * Public "Message us" notes from the landing page.
+ * Public messages: "Message us" notes from the landing page, and a card's contact form
+ * (POST with `slug`; the card's owner is emailed and Studio > Messages keeps a copy).
  * POST is open to the site itself. GET and PATCH are admin-only.
  * Firebase mode stores them in Firestore. Mock mode tells the browser to keep
  * them locally, because there is no shared database.
@@ -39,6 +40,11 @@ function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+/** One line: control characters (newlines included) become spaces, so it is safe in an email subject or header. */
+function line(value: unknown, max: number): string {
+  return clean(typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]+/g, " ") : value, max);
+}
+
 function contactOk(value: string): boolean {
   if (value.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   const digits = value.replace(/\D/g, "");
@@ -56,7 +62,7 @@ export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (limited(ip)) return NextResponse.json({ error: "Too many messages. Try again in a few minutes." }, { status: 429 });
 
-  let body: { name?: unknown; contact?: unknown; note?: unknown; website?: unknown };
+  let body: { name?: unknown; contact?: unknown; note?: unknown; website?: unknown; slug?: unknown; topic?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -66,11 +72,12 @@ export async function POST(req: NextRequest) {
   // A filled honeypot is a bot. Pretend it worked.
   if (clean(body.website, 200)) return NextResponse.json({ ok: true });
 
-  const name = clean(body.name, 80);
-  const contact = clean(body.contact, 120);
-  const note = clean(body.note, 500);
+  const name = line(body.name, 80);
+  const contact = line(body.contact, 120);
   if (name.length < 2) return NextResponse.json({ error: "Add your name." }, { status: 400 });
   if (!contactOk(contact)) return NextResponse.json({ error: "Add an email or a mobile number." }, { status: 400 });
+  if (body.slug !== undefined) return cardMessage(body.slug, { name, contact, note: clean(body.note, 1000), topic: line(body.topic, 40) });
+  const note = clean(body.note, 500);
 
   if (!isFirebaseMode) return NextResponse.json({ ok: true, stored: "local" });
 
@@ -100,6 +107,58 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
+/** A card's contact form. Only a published card with the form switched on takes messages. */
+async function cardMessage(rawSlug: unknown, input: { name: string; contact: string; note: string; topic: string }) {
+  if (typeof rawSlug !== "string" || !/^[a-z0-9-]{1,80}$/.test(rawSlug)) return NextResponse.json({ error: "This card isn't taking messages." }, { status: 400 });
+  if (input.note.length < 2) return NextResponse.json({ error: "Add a message." }, { status: 400 });
+  // Demo mode: the card may only exist in this browser, so the browser keeps the message.
+  if (!isFirebaseMode) return NextResponse.json({ ok: true, stored: "local" });
+
+  const { getCardBySlug } = await import("@/lib/services/public-cards");
+  const card = (await getCardBySlug(rawSlug))?.card;
+  const form = card?.inquiryForm;
+  if (!card || card.status !== "published" || !form?.enabled || card.hiddenSections.includes("inquiry")) {
+    return NextResponse.json({ error: "This card isn't taking messages right now." }, { status: 404 });
+  }
+  // Only the card's own options count; anything else is dropped, not stored.
+  const topic = form.topics?.includes(input.topic) ? input.topic : "";
+
+  const id = crypto.randomUUID();
+  try {
+    const { adminDb } = await import("@/lib/firebase/admin");
+    const { COL } = await import("@/lib/firebase/model");
+    await adminDb()
+      .collection(COL.inquiries)
+      .doc(id)
+      .set({
+        name: input.name,
+        contact: input.contact,
+        note: input.note,
+        ...(topic ? { topic } : {}),
+        cardId: card.id,
+        cardName: card.name,
+        cardSlug: card.slug,
+        seen: false,
+        createdAt: new Date(),
+      });
+  } catch (error) {
+    console.error("[inquiries] card message save failed", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "The message didn't send. Try again." }, { status: 500 });
+  }
+
+  // The message is saved; a mail failure doesn't lose it (Studio > Messages has it).
+  try {
+    const { cardInquiryRecipient, emailCardOwnerAboutInquiry } = await import("@/lib/inquiry-mail");
+    const to = await cardInquiryRecipient(card.id, card.email);
+    if (to) {
+      await emailCardOwnerAboutInquiry({ id, to, cardName: card.name, cardSlug: card.slug, name: input.name, contact: input.contact, topic, topicLabel: form.topicLabel, note: input.note });
+    }
+  } catch (error) {
+    console.error("[inquiries] card message email failed", error instanceof Error ? error.message : error);
+  }
+  return NextResponse.json({ ok: true });
+}
+
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ error: "Sign in to Tapik Studio." }, { status: 401 });
   if (!isFirebaseMode) return NextResponse.json({ inquiries: [], stored: "local" });
@@ -115,6 +174,8 @@ export async function GET() {
       name: String(data.name ?? ""),
       contact: String(data.contact ?? ""),
       note: String(data.note ?? ""),
+      ...(typeof data.topic === "string" ? { topic: data.topic } : {}),
+      ...(typeof data.cardId === "string" ? { cardId: data.cardId, cardName: String(data.cardName ?? "") } : {}),
       seen: data.seen === true,
       createdAt: created?.toDate?.().toISOString() ?? "",
     };

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { PrimaryActions, ShareButton, StickyActionBar } from "@/components/card/actions";
 import { AgentPhoto, CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, OrgChartBlock, QuoteBlock, SectionStyle, SocialLinks, T, type SectionStyleValue } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { ListingAlbum, MapBeside } from "./sections/listing";
 
@@ -47,6 +48,7 @@ export default function SplitHeroCard({ bundle, tokens, mode }: TemplateProps) {
     photos: () => <ListingAlbum />,
     map: () => <MapBeside />,
     orgChart: () => <OrgChartBlock tone="background" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
   };
 
   const portrait = (cls: string) => (

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { PrimaryActions, ShareButton, StickyActionBar } from "@/components/card/actions";
 import { AgentPhoto, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, OrgChartBlock, QuoteBlock, SectionStyle, SocialLinks, T, type SectionStyleValue } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { useWallPhotos, Wall } from "./sections/wall";
 
@@ -47,6 +48,7 @@ export default function GalleryWallCard({ bundle, tokens, mode }: TemplateProps)
     contact: () => <ContactList tone="background" variant="rows" />,
     socials: () => <SocialLinks tone="background" variant="rows" />,
     map: () => <MapBlock tone="background" mapClassName="!rounded-none" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <OrgChartBlock tone="background" />,
   };
 

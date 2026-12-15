@@ -61,6 +61,18 @@ export type CardLabels = {
   social: string;
   dayNames: string[];
   dayShort: string[];
+  /* Contact form */
+  sendMessage: string;
+  yourName: string;
+  replyTo: string;
+  yourMessage: string;
+  choose: (what: string) => string;
+  sending: string;
+  sent: string;
+  sentBody: (name: string) => string;
+  sendAnother: string;
+  previewOnly: string;
+  formError: string;
 };
 
 export const EN: CardLabels = {
@@ -118,6 +130,17 @@ export const EN: CardLabels = {
   social: "Social",
   dayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
   dayShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  sendMessage: "Send a message",
+  yourName: "Name",
+  replyTo: "Email or mobile number",
+  yourMessage: "Message",
+  choose: (w) => `Choose ${w.toLowerCase()}`,
+  sending: "Sending…",
+  sent: "Message sent",
+  sentBody: (n) => `Thanks. ${n} will get back to you.`,
+  sendAnother: "Send another message",
+  previewOnly: "This is a preview. Messages send from the published card.",
+  formError: "The message didn’t send. Check your connection and try again.",
 };
 
 export const FIL: CardLabels = {
@@ -175,6 +198,17 @@ export const FIL: CardLabels = {
   social: "Social",
   dayNames: ["Linggo", "Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado"],
   dayShort: ["Lin", "Lun", "Mar", "Miy", "Huw", "Biy", "Sab"],
+  sendMessage: "Magpadala ng mensahe",
+  yourName: "Pangalan",
+  replyTo: "Email o mobile number",
+  yourMessage: "Mensahe",
+  choose: (w) => `Pumili ng ${w.toLowerCase()}`,
+  sending: "Ipinapadala…",
+  sent: "Naipadala na",
+  sentBody: (n) => `Salamat. Babalikan ka ni ${n}.`,
+  sendAnother: "Magpadala ulit",
+  previewOnly: "Preview lang ito. Sa naka-publish na card ipinapadala ang mensahe.",
+  formError: "Hindi naipadala. Tingnan ang koneksyon at subukan ulit.",
 };
 
 const LabelsContext = createContext<CardLabels>(EN);

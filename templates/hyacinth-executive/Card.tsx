@@ -14,6 +14,7 @@ import { useBookingHref } from "@/components/card/extras";
 import { useLabels } from "@/components/card/labels";
 import { CardImage, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, MapBlock, OrgChartBlock, PhotoAlbum, SectionStyle, type HeadingProps } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import { cropStyle } from "@/components/ui/image-tools";
 import type { TemplateProps } from "../types";
@@ -70,6 +71,7 @@ export default function HyacinthExecutiveCard({ bundle, tokens, mode }: Template
         <OrgChartBlock tone="surface" />
       </div>
     ),
+    inquiry: () => <InquiryFormBlock tone="surface" primary buttonClassName="hx-cta" />,
   };
   // Expertise sits right after About, or first when there is no About.
   const order: (ReorderableSection | "expertise")[] = [...sheet];

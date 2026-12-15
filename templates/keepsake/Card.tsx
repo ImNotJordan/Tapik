@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { PrimaryActions, ShareButton, StickyActionBar } from "@/components/card/actions";
 import { AgentPhoto, CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, OrgChartBlock, PhotoAlbum, QuoteBlock, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 
 /**
@@ -30,6 +31,7 @@ export default function KeepsakeCard({ bundle, tokens, mode }: TemplateProps) {
     socials: () => <SocialLinks tone="surface" variant="icons" />,
     photos: () => <PhotoAlbum tone="surface" layout="grid" />,
     map: () => <MapBlock tone="surface" />,
+    inquiry: () => <InquiryFormBlock tone="surface" />,
     orgChart: () => <OrgChartBlock tone="surface" />,
   };
 

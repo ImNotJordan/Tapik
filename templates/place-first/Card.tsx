@@ -8,6 +8,7 @@ import { PrimaryActions, ShareButton, StickyActionBar } from "@/components/card/
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, OrgChartBlock, PhotoAlbum, QuoteBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 
 const STYLE = {
@@ -36,6 +37,7 @@ export default function PlaceFirstCard({ bundle, tokens, mode }: TemplateProps) 
     socials: () => <SocialLinks tone="background" variant="icons" />,
     photos: () => <PhotoAlbum tone="background" layout="masonry" />,
     map: () => <MapBlock tone="background" title={visitable ? L.findUs : L.office} mapClassName="!h-56 @3xl:!h-72" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <OrgChartBlock tone="background" />,
   };
 

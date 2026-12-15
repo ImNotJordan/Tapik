@@ -10,6 +10,7 @@ import { HoursTable, OpenBadge, ServiceChips } from "@/components/card/extras";
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, QuoteBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { CrewRow, TiltedAlbum } from "./sections/counter-blocks";
 import { useScrolledPast } from "./sections/use-scrolled-past";
@@ -53,6 +54,7 @@ export default function SunnyCounterCard({ bundle, tokens, mode }: TemplateProps
     socials: () => <SocialLinks tone="background" variant="chips" />,
     photos: () => <TiltedAlbum />,
     map: () => <MapBlock tone="background" title={L.findUs} mapClassName="!h-52 !rounded-[22px] border-[2.5px] border-c-on-bg @3xl:!h-64" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <CrewRow />,
   };
 

@@ -12,6 +12,7 @@ import { ServiceChips, usePrimaryCta, useServices } from "@/components/card/extr
 import { useLabels } from "@/components/card/labels";
 import { CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, QuoteBlock, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 
 const FEATURED = [
@@ -48,6 +49,8 @@ export default function DmvGatesCard({ bundle, tokens, mode }: TemplateProps) {
         return <ContactList tone="background" />;
       case "socials":
         return <SocialLinks tone="background" variant="rows" />;
+      case "inquiry":
+        return <InquiryFormBlock tone="background" />;
       default:
         return null;
     }

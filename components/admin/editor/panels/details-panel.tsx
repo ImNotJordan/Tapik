@@ -2,12 +2,12 @@
 
 import { Plus, Trash2, X } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import type { CardEvent, OpeningHours, PromptDemo, StackRow, StatusChip } from "@/lib/types";
+import type { CardEvent, InquiryForm, OpeningHours, PromptDemo, StackRow, StatusChip } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { getTemplate, TEMPLATES } from "@/templates/registry";
 import type { TemplateManifest } from "@/templates/types";
 import { Button } from "@/components/ui/button";
-import { Badge, Segmented } from "@/components/ui/controls";
+import { Badge, Segmented, Toggle } from "@/components/ui/controls";
 import { SortableList } from "@/components/ui/sortable-list";
 import { useEditor } from "../editor-context";
 import { BoundField, Divider, PanelHeader } from "../fields";
@@ -35,8 +35,12 @@ export function DetailsPanel() {
     <div className="flex flex-col gap-6">
       <PanelHeader
         title="Details"
-        description="Extra details some templates show, like opening hours or an event countdown. They’re saved with the card whichever template you use, so switching never loses them."
+        description="Extra details for the card, like a contact form, opening hours or an event countdown. They’re saved with the card whichever template you use, so switching never loses them."
       />
+
+      <ContactFormEditor />
+
+      <Divider />
 
       <Block title="Opening hours" support="hours" tpl={tpl} description="Drives the Open now status and the hours table.">
         {hours.length === 0 ? (
@@ -156,6 +160,56 @@ export function DetailsPanel() {
         )}
       </Block>
     </div>
+  );
+}
+
+/** The contact form section. Every template shows it once it's on. */
+function ContactFormEditor() {
+  const { card, patch, role, client } = useEditor();
+  const form: InquiryForm = card.inquiryForm ?? { enabled: false };
+  const set = (p: Partial<InquiryForm>) => patch({ inquiryForm: { ...form, ...p } });
+  const turn = (on: boolean) => {
+    if (!on) return set({ enabled: false });
+    // Cards made before the form existed don't have its slot yet: it joins at the end, shown.
+    patch({
+      inquiryForm: { ...form, enabled: true },
+      sectionOrder: card.sectionOrder.includes("inquiry") ? card.sectionOrder : [...card.sectionOrder, "inquiry"],
+      hiddenSections: card.hiddenSections.filter((k) => k !== "inquiry"),
+    });
+  };
+  const to = card.email?.trim() || client?.email;
+  return (
+    <section className="flex flex-col gap-4">
+      <Toggle
+        label="Contact form"
+        description="Visitors leave their name, a way to reach them and a message, without leaving the card. Every template shows it; move it in Sections."
+        checked={form.enabled}
+        onCheckedChange={turn}
+      />
+      {form.enabled && (
+        <>
+          <p className="rounded-lg bg-studio-raised px-3.5 py-3 text-sm text-studio-ink-2">
+            {to ? (
+              <>
+                Messages are emailed to <span className="font-semibold break-all text-studio-ink">{to}</span>
+                {card.email?.trim() ? " (the card’s Email)" : " (the account email, because the card has no Email)"}; reply to the email to answer them.
+              </>
+            ) : (
+              <>This card has no Email yet, so nobody is emailed. Add one in Content.</>
+            )}
+            {role === "admin" && " A copy also lands in Messages."}
+          </p>
+          <BoundField fieldKey="inquiryTitle" label="Heading" optional max={80} value={form.title ?? ""} onCommit={(v) => set({ title: v || undefined })} placeholder="Send a message" hint="e.g. What are you working on?" />
+          <BoundField fieldKey="inquiryIntro" label="Line under the heading" optional multiline rows={2} max={240} value={form.intro ?? ""} onCommit={(v) => set({ intro: v || undefined })} placeholder="Tell us a little about your project and we’ll get back to you." />
+          <BoundField fieldKey="inquiryResponse" label="Response time" optional max={32} value={form.responseNote ?? ""} onCommit={(v) => set({ responseNote: v || undefined })} placeholder="e.g. 1 day response" hint="A small pill next to the heading. Only promise what you can keep." />
+          <div className="flex flex-col gap-3">
+            <BoundField fieldKey="inquiryTopicLabel" label="Dropdown name" optional max={32} value={form.topicLabel ?? ""} onCommit={(v) => set({ topicLabel: v || undefined })} placeholder="e.g. Industry" hint="Visitors may pick one option. Without options there’s no dropdown." />
+            <ListEditor label="Option" sortable values={form.topics ?? []} onChange={(v) => set({ topics: v.length ? v : undefined })} placeholder="e.g. Logistics" />
+          </div>
+          <BoundField fieldKey="inquiryButton" label="Button text" optional max={32} value={form.buttonLabel ?? ""} onCommit={(v) => set({ buttonLabel: v || undefined })} placeholder="Send message" />
+        </>
+      )}
+    </section>
   );
 }
 

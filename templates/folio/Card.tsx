@@ -7,6 +7,7 @@ import { PrimaryActions, ShareButton, StickyActionBar } from "@/components/card/
 import { useLabels } from "@/components/card/labels";
 import { Logo } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, MapBlock, PhotoAlbum, SectionStyle } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { FirmMembers, FolioContacts, FolioPortrait, FolioQuote, LetterHeading, Seal } from "./sections/letterhead";
 
@@ -60,6 +61,11 @@ export default function FolioCard({ bundle, tokens, mode }: TemplateProps) {
       </div>
     ),
     orgChart: () => <FirmMembers />,
+    inquiry: () => (
+      <div className="relative">
+        <InquiryFormBlock tone="background" />
+      </div>
+    ),
   };
 
   return (

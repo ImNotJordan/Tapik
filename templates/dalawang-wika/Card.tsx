@@ -12,6 +12,7 @@ import { usePrimaryCta, type PrimaryCta } from "@/components/card/extras";
 import { LabelsProvider } from "@/components/card/labels";
 import { AgentPhoto, Logo, NameText } from "@/components/card/primitives";
 import { CardFooter, ContactList, OrgChartBlock, PhotoAlbum, SectionStyle, SocialLinks, StyledMap, T, type HeadingProps } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import type { TemplateProps } from "../types";
 
@@ -216,6 +217,7 @@ function Layout({ bundle, tokens, mode, lang, setLang }: TemplateProps & { lang:
     ),
     contact: () => <Contact W={W} />,
     socials: () => <Socials W={W} />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
   };
 
   return (

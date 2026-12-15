@@ -8,6 +8,7 @@ import { ShareButton, StickyActionBar } from "@/components/card/actions";
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, PhotoAlbum, QuoteBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { ActionTiles, MONO, OrgTree, Panel, PanelHeading } from "./sections/boardroom";
 
@@ -63,6 +64,11 @@ export default function BoardroomCard({ bundle, tokens, mode }: TemplateProps) {
     orgChart: () => (
       <Panel>
         <OrgTree />
+      </Panel>
+    ),
+    inquiry: () => (
+      <Panel>
+        <InquiryFormBlock tone="surface" />
       </Panel>
     ),
   };

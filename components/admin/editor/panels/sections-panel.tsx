@@ -18,6 +18,7 @@ const WHERE: Record<ReorderableSection, EditorTab> = {
   photos: "photos",
   map: "map",
   orgChart: "org",
+  inquiry: "details",
 };
 
 /** `hides`: the switch reads "Hide …", so on means hidden. */

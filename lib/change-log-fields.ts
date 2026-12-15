@@ -47,6 +47,7 @@ export const FIELD_LABELS: Partial<Record<keyof Card, string>> = {
   stackRows: "Tech stack",
   githubUsername: "GitHub username",
   promptDemo: "Chat demo",
+  inquiryForm: "Contact form",
   sectionOrder: "Section order",
   hiddenSections: "Section order",
   templateId: "Template",

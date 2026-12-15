@@ -10,6 +10,7 @@ import { AddToCalendarButton, eventDate, useEvent } from "@/components/card/extr
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, OrgChartBlock, PhotoAlbum, QuoteBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { CalendarBlock, CountdownStrip } from "./sections/poster";
 
@@ -42,6 +43,7 @@ export default function EventPromoCard({ bundle, tokens, mode }: TemplateProps) 
     socials: () => <SocialLinks tone="background" variant="chips" />,
     photos: () => <PhotoAlbum tone="background" layout="carousel" />,
     map: () => <MapBlock tone="background" title={L.findUs} mapClassName="!h-52 !rounded-[20px] @3xl:!h-64" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <OrgChartBlock tone="background" />,
   };
 

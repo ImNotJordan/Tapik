@@ -13,7 +13,7 @@ const url = z.string().max(2048).refine((s) => /^(https?:\/\/|\/)/.test(s), "Mus
 const text = (max: number) => z.string().max(max);
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
-export const reorderableSection = z.enum(["quote", "about", "contact", "socials", "photos", "map", "orgChart"]);
+export const reorderableSection = z.enum(["quote", "about", "contact", "socials", "photos", "map", "orgChart", "inquiry"]);
 export const headerElement = z.enum(["backgroundPhoto", "logo", "agentPhoto", "poweredBy"]);
 export const messageChannel = z.enum(["sms", "whatsapp", "viber", "messenger"]);
 
@@ -86,8 +86,17 @@ export const cardContent = z.object({
   stackRows: z.array(z.object({ label: text(24), value: text(120) })).max(8).optional(),
   githubUsername: z.string().trim().max(39).regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/, "Use the GitHub username only, like octocat.").optional().or(z.literal("")),
   promptDemo: z.object({ ask: text(200), replyLines: z.array(text(120)).max(6), resultLabel: text(60).optional() }).optional(),
-  sectionOrder: z.array(reorderableSection).max(7),
-  hiddenSections: z.array(z.union([reorderableSection, headerElement])).max(11),
+  inquiryForm: z.object({
+    enabled: z.boolean(),
+    title: text(80).optional(),
+    intro: text(240).optional(),
+    responseNote: text(32).optional(),
+    topicLabel: text(32).optional(),
+    topics: z.array(text(40)).max(12).optional(),
+    buttonLabel: text(32).optional(),
+  }).optional(),
+  sectionOrder: z.array(reorderableSection).max(8),
+  hiddenSections: z.array(z.union([reorderableSection, headerElement])).max(12),
 });
 
 /** Fields only an admin (or a Function) sets. */

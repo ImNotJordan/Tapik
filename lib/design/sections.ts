@@ -10,6 +10,7 @@ export const SECTION_LABELS: Record<ReorderableSection, string> = {
   photos: "Photos",
   map: "Map",
   orgChart: "Organization chart",
+  inquiry: "Contact form",
 };
 
 /** Whether a section has anything to show. Empty sections hide on the public card. */
@@ -31,6 +32,8 @@ export function hasContent(key: ReorderableSection, b: CardBundle): boolean {
     case "orgChart":
       if (!b.orgChart) return false;
       return b.orgChart.mode === "upload" ? !!b.orgChart.fileUrl : b.orgMembers.length > 0;
+    case "inquiry":
+      return !!c.inquiryForm?.enabled;
   }
 }
 

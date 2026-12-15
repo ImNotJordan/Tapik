@@ -11,6 +11,7 @@ import { usePrimaryCta, useStatusChip, type PrimaryCta } from "@/components/card
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, CardImage, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, MapBlock, SectionStyle } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import type { TemplateProps } from "../types";
 import { ActivityGraph, cityOf, Heading, IntroCode, StackTable, useActivity, useStackRows } from "./sections/blocks";
@@ -52,6 +53,7 @@ export default function CommitCard({ bundle, tokens, mode }: TemplateProps) {
     photos: () => <Projects />,
     orgChart: () => <TeamTree />,
     map: () => <MapBlock tone="background" title="Location" mapClassName="!h-48 !rounded-[12px] @4xl:!h-60" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     contact: () => <ContactRows />,
     socials: () => <Links />,
     quote: () => null,

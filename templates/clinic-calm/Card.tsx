@@ -10,6 +10,7 @@ import { HoursTable, OpenBadge, ServiceChips, useBookingHref } from "@/component
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, Logo, NameText } from "@/components/card/primitives";
 import { AboutBlock, CardFooter, ContactList, MapBlock, PhotoAlbum, QuoteBlock, SectionStyle, SocialLinks } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import type { TemplateProps } from "../types";
 import { TeamList } from "./sections/team-list";
 import { useScrolledPast } from "./sections/use-scrolled-past";
@@ -44,6 +45,7 @@ export default function ClinicCalmCard({ bundle, tokens, mode }: TemplateProps) 
     socials: () => <SocialLinks tone="background" variant="icons" />,
     photos: () => <PhotoAlbum tone="background" layout="grid" />,
     map: () => <MapBlock tone="background" title={L.findUs} mapClassName="!h-52 !rounded-[24px] @3xl:!h-64" />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
     orgChart: () => <TeamList />,
   };
 

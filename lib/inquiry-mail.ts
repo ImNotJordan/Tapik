@@ -59,3 +59,59 @@ export async function emailAdminsAboutInquiry(input: { id: string; name: string;
     throw error;
   }
 }
+
+/**
+ * Who gets a card's contact-form messages: the card's public Email, else the client's account
+ * email. A studio-only card with no Email has nobody; the copy in Studio > Messages still keeps it.
+ */
+export async function cardInquiryRecipient(cardId: string, cardEmail: string | undefined): Promise<string | null> {
+  const own = cardEmail?.trim().toLowerCase();
+  if (own && own.includes("@")) return own;
+  const { adminDb } = await import("@/lib/firebase/admin");
+  const db = adminDb();
+  const clientId = (await db.collection(COL.cards).doc(cardId).get()).get("clientId");
+  if (typeof clientId !== "string" || !clientId) return null;
+  const email = (await db.collection(COL.clients).doc(clientId).get()).get("email");
+  return typeof email === "string" && email.includes("@") ? email.trim().toLowerCase() : null;
+}
+
+/** Queue the email for a card's contact form. Replying answers the visitor when they left an email. */
+export async function emailCardOwnerAboutInquiry(input: {
+  id: string;
+  to: string;
+  cardName: string;
+  cardSlug: string;
+  name: string;
+  contact: string;
+  topic?: string;
+  topicLabel?: string;
+  note: string;
+}): Promise<void> {
+  const { adminDb } = await import("@/lib/firebase/admin");
+  const { publicCardUrlFor } = await import("@/lib/services/card-utils");
+  const href = publicCardUrlFor(input.cardSlug);
+  const byEmail = input.contact.includes("@");
+  const lines = [
+    `${input.name} sent a message from your card.`,
+    `${byEmail ? "Email" : "Mobile"}: ${input.contact}`,
+    ...(input.topic ? [`${input.topicLabel || "Topic"}: ${input.topic}`] : []),
+    `Message: ${input.note}`,
+    byEmail ? `Reply to this email to answer ${input.name}.` : `Call or text ${input.name} to answer.`,
+  ];
+  const text = [...lines, "", `Sent from the contact form on ${href}`].join("\n");
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#fff"><div style="max-width:520px;margin:0 auto">${lines
+    .map((t) => `<p style="margin:0 0 16px;font:16px/1.5 system-ui,sans-serif;color:#1d2220;white-space:pre-line">${esc(t)}</p>`)
+    .join("")}<p style="margin:24px 0 0;font:13px/1.5 system-ui,sans-serif;color:#5b625f">Sent from the contact form on <a href="${esc(href)}" style="color:#5b625f">${esc(input.cardName)}’s ${esc(BRAND.name)} card</a>.</p></div></body></html>`;
+  try {
+    await adminDb().collection(COL.mail).doc(`cardInquiry_${input.id}`).create({
+      to: input.to,
+      ...(byEmail ? { replyTo: input.contact } : {}),
+      message: { subject: `New message from your card: ${input.name}`, text, html },
+      createdAt: new Date(),
+    });
+  } catch (error) {
+    const code = (error as { code?: number | string }).code;
+    if (code === 6 || code === "already-exists") return;
+    throw error;
+  }
+}

@@ -10,6 +10,7 @@ import { usePrimaryCta, type PrimaryCta } from "@/components/card/extras";
 import { useLabels } from "@/components/card/labels";
 import { AgentPhoto, Logo, NameText } from "@/components/card/primitives";
 import { CardFooter, OrgChartBlock, SectionStyle } from "@/components/card/sections";
+import { InquiryFormBlock } from "@/components/card/inquiry-form";
 import { useScrollRoot } from "@/components/ui/device-preview";
 import type { TemplateProps } from "../types";
 import { promptRoles } from "./roles";
@@ -70,6 +71,7 @@ export default function PromptCard({ bundle, tokens, mode }: TemplateProps) {
     map: () => <BasedIn />,
     socials: () => <Online />,
     contact: () => <ReachMe />,
+    inquiry: () => <InquiryFormBlock tone="background" />,
   };
 
   // Wide screens: two narrow sections in a row share a line; anything else spans both columns.
