@@ -108,6 +108,8 @@ export async function emailCardOwnerAboutInquiry(input: {
       to: input.to,
       ...(byEmail ? { replyTo: input.contact } : {}),
       message: { subject: `New message from your card: ${input.name}`, text, html },
+      // The client's lead, not ours: sendMail erases the addresses and the message once it has tried to send.
+      eraseAfterSend: true,
       createdAt: new Date(),
     });
   } catch (error) {

@@ -14,8 +14,11 @@ import "./setup";
  *
  * Each document records what happened in `delivery` (PROCESSING → SUCCESS / ERROR),
  * and a document is only ever claimed once, so a retried trigger never sends twice.
+ * `eraseAfterSend` (card contact-form messages): once sent or failed, the addresses and the
+ * message are deleted in the same write, so only the delivery record stays. Nothing retries a
+ * failed send, so keeping the text would only keep a client's lead in our database.
  */
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
 import { defineSecret, defineString } from "firebase-functions/params";
@@ -35,7 +38,11 @@ type MailDoc = {
   replyTo?: string;
   message: { subject: string; text: string; html: string; attachments?: { storagePath: string; filename: string; contentType: string; cid?: string }[] };
   delivery?: { state: string };
+  eraseAfterSend?: boolean;
 };
+
+/** What `eraseAfterSend` removes: everything that names or quotes the people involved. */
+const ERASE = { to: FieldValue.delete(), replyTo: FieldValue.delete(), message: FieldValue.delete() };
 /** Card media bucket: attachments (e.g. the payment QR) are read from here, never from a public URL. */
 const MEDIA_BUCKET = "tapik-ph-media";
 
@@ -86,12 +93,14 @@ export const sendMail = onDocumentCreated({ document: "mail/{id}", secrets: [SMT
       html: mail.message.html,
       ...(attachments.length ? { attachments } : {}),
     });
-    await ref.update({ "delivery.state": "SUCCESS", "delivery.endTime": new Date(), "delivery.messageId": info.messageId ?? null });
+    await ref.update({ "delivery.state": "SUCCESS", "delivery.endTime": new Date(), "delivery.messageId": info.messageId ?? null, ...(mail.eraseAfterSend ? ERASE : {}) });
     logger.info("mail sent", { id: event.params.id });
   } catch (e) {
     // Logs carry no address, body or link: the error message only.
     const error = e instanceof Error ? e.message : String(e);
-    await ref.update({ "delivery.state": "ERROR", "delivery.endTime": new Date(), "delivery.error": error.slice(0, 500) });
-    logger.error("mail failed", { id: event.params.id, error });
+    // SMTP errors can quote the recipient's address: an erased email keeps the error without it.
+    const kept = mail.eraseAfterSend ? error.replace(/[^\s<>"'@]+@[^\s<>"'@]+/g, "[address]") : error;
+    await ref.update({ "delivery.state": "ERROR", "delivery.endTime": new Date(), "delivery.error": kept.slice(0, 500), ...(mail.eraseAfterSend ? ERASE : {}) });
+    logger.error("mail failed", { id: event.params.id, error: kept });
   }
 });
