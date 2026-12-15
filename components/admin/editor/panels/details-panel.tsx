@@ -195,9 +195,9 @@ function ContactFormEditor() {
                 {card.email?.trim() ? " (the card’s Email)" : " (the account email, because the card has no Email)"}; reply to the email to answer them.
               </>
             ) : (
-              <>This card has no Email yet, so nobody is emailed. Add one in Content.</>
-            )}
-            {role === "admin" && " A copy also lands in Messages."}
+              <>This card has no Email yet, so the form can’t take messages. Add one in Content.</>
+            )}{" "}
+            Messages aren’t kept anywhere else{role === "admin" ? ", and they don’t appear in Tapik Studio" : ""}.
           </p>
           <BoundField fieldKey="inquiryTitle" label="Heading" optional max={80} value={form.title ?? ""} onCommit={(v) => set({ title: v || undefined })} placeholder="Send a message" hint="e.g. What are you working on?" />
           <BoundField fieldKey="inquiryIntro" label="Line under the heading" optional multiline rows={2} max={240} value={form.intro ?? ""} onCommit={(v) => set({ intro: v || undefined })} placeholder="Tell us a little about your project and we’ll get back to you." />

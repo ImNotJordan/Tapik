@@ -66,7 +66,7 @@ export function Inquiries() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-[-0.03em]">Messages</h1>
-        <p className="text-sm text-studio-ink-2">People who asked for a card on the Tapik page, and messages from the contact form on clients’ cards.</p>
+        <p className="text-sm text-studio-ink-2">People who asked for a card from the public page. Messages from a card’s contact form go only to that card’s owner.</p>
       </header>
 
       {error ? <p className="text-sm text-studio-danger-ink">{error}</p> : null}
@@ -99,11 +99,7 @@ export function Inquiries() {
                     )}
                   </div>
                 </div>
-                <p className="mt-2 text-xs font-semibold text-studio-ink-3">
-                  {item.cardId ? `Contact form on ${item.cardName || "a card"}’s card` : "Asked for a card"}
-                  {item.topic ? ` · ${item.topic}` : ""}
-                </p>
-                {item.note ? <p className="mt-2 text-sm whitespace-pre-line text-studio-ink">{item.note}</p> : null}
+                {item.note ? <p className="mt-3 text-sm whitespace-pre-line text-studio-ink">{item.note}</p> : null}
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 /**
- * Public messages: "Message us" notes from the landing page, and a card's contact form
- * (POST with `slug`; the card's owner is emailed and Studio > Messages keeps a copy).
+ * Public messages: "Message us" notes from the landing page (stored for Studio > Messages),
+ * and a card's contact form (POST with `slug`: emailed to the card's owner only, never stored).
  * POST is open to the site itself. GET and PATCH are admin-only.
  * Firebase mode stores them in Firestore. Mock mode tells the browser to keep
  * them locally, because there is no shared database.
@@ -111,8 +111,8 @@ export async function POST(req: NextRequest) {
 async function cardMessage(rawSlug: unknown, input: { name: string; contact: string; note: string; topic: string }) {
   if (typeof rawSlug !== "string" || !/^[a-z0-9-]{1,80}$/.test(rawSlug)) return NextResponse.json({ error: "This card isn't taking messages." }, { status: 400 });
   if (input.note.length < 2) return NextResponse.json({ error: "Add a message." }, { status: 400 });
-  // Demo mode: the card may only exist in this browser, so the browser keeps the message.
-  if (!isFirebaseMode) return NextResponse.json({ ok: true, stored: "local" });
+  // Demo mode sends no email and keeps nothing.
+  if (!isFirebaseMode) return NextResponse.json({ ok: true });
 
   const { getCardBySlug } = await import("@/lib/services/public-cards");
   const card = (await getCardBySlug(rawSlug))?.card;
@@ -120,41 +120,19 @@ async function cardMessage(rawSlug: unknown, input: { name: string; contact: str
   if (!card || card.status !== "published" || !form?.enabled || card.hiddenSections.includes("inquiry")) {
     return NextResponse.json({ error: "This card isn't taking messages right now." }, { status: 404 });
   }
-  // Only the card's own options count; anything else is dropped, not stored.
+  // Only the card's own options count; anything else is dropped.
   const topic = form.topics?.includes(input.topic) ? input.topic : "";
 
-  const id = crypto.randomUUID();
-  try {
-    const { adminDb } = await import("@/lib/firebase/admin");
-    const { COL } = await import("@/lib/firebase/model");
-    await adminDb()
-      .collection(COL.inquiries)
-      .doc(id)
-      .set({
-        name: input.name,
-        contact: input.contact,
-        note: input.note,
-        ...(topic ? { topic } : {}),
-        cardId: card.id,
-        cardName: card.name,
-        cardSlug: card.slug,
-        seen: false,
-        createdAt: new Date(),
-      });
-  } catch (error) {
-    console.error("[inquiries] card message save failed", error instanceof Error ? error.message : error);
-    return NextResponse.json({ error: "The message didn't send. Try again." }, { status: 500 });
-  }
-
-  // The message is saved; a mail failure doesn't lose it (Studio > Messages has it).
+  // Decision (owner, 2026-12-15): a card's messages are the client's, not the studio's. They are not
+  // stored in inquiries/ and never reach Studio > Messages; the email to the card's owner is the only copy.
   try {
     const { cardInquiryRecipient, emailCardOwnerAboutInquiry } = await import("@/lib/inquiry-mail");
     const to = await cardInquiryRecipient(card.id, card.email);
-    if (to) {
-      await emailCardOwnerAboutInquiry({ id, to, cardName: card.name, cardSlug: card.slug, name: input.name, contact: input.contact, topic, topicLabel: form.topicLabel, note: input.note });
-    }
+    if (!to) return NextResponse.json({ error: "This card isn't taking messages right now." }, { status: 404 });
+    await emailCardOwnerAboutInquiry({ id: crypto.randomUUID(), to, cardName: card.name, cardSlug: card.slug, name: input.name, contact: input.contact, topic, topicLabel: form.topicLabel, note: input.note });
   } catch (error) {
     console.error("[inquiries] card message email failed", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "The message didn't send. Try again." }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }
@@ -166,7 +144,8 @@ export async function GET() {
   const { adminDb } = await import("@/lib/firebase/admin");
   const { COL } = await import("@/lib/firebase/model");
   const snap = await adminDb().collection(COL.inquiries).orderBy("createdAt", "desc").limit(100).get();
-  const inquiries: Inquiry[] = snap.docs.map((doc) => {
+  // Card contact-form messages saved before they became email-only are the client's: never shown here.
+  const inquiries: Inquiry[] = snap.docs.filter((doc) => !doc.get("cardId")).map((doc) => {
     const data = doc.data();
     const created = data.createdAt as { toDate?: () => Date } | undefined;
     return {
@@ -174,8 +153,6 @@ export async function GET() {
       name: String(data.name ?? ""),
       contact: String(data.contact ?? ""),
       note: String(data.note ?? ""),
-      ...(typeof data.topic === "string" ? { topic: data.topic } : {}),
-      ...(typeof data.cardId === "string" ? { cardId: data.cardId, cardName: String(data.cardName ?? "") } : {}),
       seen: data.seen === true,
       createdAt: created?.toDate?.().toISOString() ?? "",
     };

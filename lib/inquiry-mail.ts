@@ -62,7 +62,8 @@ export async function emailAdminsAboutInquiry(input: { id: string; name: string;
 
 /**
  * Who gets a card's contact-form messages: the card's public Email, else the client's account
- * email. A studio-only card with no Email has nobody; the copy in Studio > Messages still keeps it.
+ * email. A studio-only card with no Email has nobody, and the form refuses messages (they are
+ * never stored, so there would be nowhere for them to go).
  */
 export async function cardInquiryRecipient(cardId: string, cardEmail: string | undefined): Promise<string | null> {
   const own = cardEmail?.trim().toLowerCase();

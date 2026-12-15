@@ -1,15 +1,9 @@
-/**
- * A message from a public page: the landing page ("asked for a card"), or a card's
- * contact form (then `cardId` and `cardName` say whose card, and `topic` is the dropdown pick).
- */
+/** Someone on the public page asked for a card. (A card's contact form is emailed to its owner, never stored here.) */
 export type Inquiry = {
   id: string;
   name: string;
   contact: string;
   note: string;
-  topic?: string;
-  cardId?: string;
-  cardName?: string;
   seen: boolean;
   createdAt: string;
 };

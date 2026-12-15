@@ -2,8 +2,6 @@
 
 import { ArrowRight, CircleCheck, Clock } from "lucide-react";
 import { useId, useState, type CSSProperties, type FormEvent } from "react";
-import { INQUIRY_LOCAL_KEY, type Inquiry } from "@/lib/inquiries";
-import { isFirebaseMode } from "@/lib/services/mode";
 import { cn } from "@/lib/utils";
 import { useCard } from "./context";
 import { useLabels } from "./labels";
@@ -13,8 +11,8 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind:
 
 /**
  * The card's contact form (Details > Contact form). Posts to /api/inquiries with the card's
- * slug; the server checks the published card still has the form on, then emails the owner and
- * keeps a copy in Studio > Messages. Previews never send.
+ * slug; the server checks the published card still has the form on, then emails the card's owner.
+ * Nothing is stored: the messages are the client's, not the studio's. Previews never send.
  */
 export function InquiryFormBlock({
   tone,
@@ -68,10 +66,8 @@ export function InquiryFormBlock({
     setState({ kind: "sending" });
     try {
       const res = await fetch("/api/inquiries", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; stored?: string };
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !body.ok) return setState({ kind: "error", message: body.error || L.formError });
-      // Demo mode has no shared database: keep it where Studio > Messages looks.
-      if (body.stored === "local" && !isFirebaseMode) saveLocally(payload, card.id, card.name);
       setState({ kind: "sent" });
     } catch {
       setState({ kind: "error", message: L.formError });
@@ -162,24 +158,4 @@ export function InquiryFormBlock({
       )}
     </section>
   );
-}
-
-function saveLocally(p: { name: string; contact: string; topic: string; note: string }, cardId: string, cardName: string) {
-  try {
-    const item: Inquiry = {
-      id: crypto.randomUUID(),
-      name: p.name.trim(),
-      contact: p.contact.trim(),
-      note: p.note.trim(),
-      topic: p.topic.trim() || undefined,
-      cardId,
-      cardName,
-      seen: false,
-      createdAt: new Date().toISOString(),
-    };
-    const prev = JSON.parse(window.localStorage.getItem(INQUIRY_LOCAL_KEY) || "[]") as Inquiry[];
-    window.localStorage.setItem(INQUIRY_LOCAL_KEY, JSON.stringify([item, ...(Array.isArray(prev) ? prev : [])]));
-  } catch {
-    /* Storage full or blocked: the visitor still saw it send. */
-  }
 }
