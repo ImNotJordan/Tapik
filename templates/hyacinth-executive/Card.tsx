@@ -277,7 +277,9 @@ function useBooking() {
   const label = c.bookingLabel?.trim() || VOICE.cta;
   // The default label comes with the default note; a custom label shows a note only if one is set.
   const note = c.bookingNote?.trim() || (c.bookingLabel?.trim() ? "" : VOICE.ctaNote);
-  return { href, label, note };
+  // The sticky bar is narrow, so its default is shorter; a custom label shows in both places.
+  const barLabel = c.bookingLabel?.trim() || "Book a call";
+  return { href, label, note, barLabel };
 }
 
 function HeroActions() {
@@ -534,7 +536,7 @@ function Socials() {
 }
 
 /**
- * Sticky bottom bar once the hero actions scroll away: Book a call (2fr, red),
+ * Sticky bottom bar once the hero actions scroll away: the booking button (2fr, red),
  * Call (1fr, black), Text (1fr, outline). Without a booking link: Call + Message.
  */
 function BottomBar({ watch }: { watch: React.RefObject<HTMLElement | null> }) {
@@ -561,7 +563,7 @@ function BottomBar({ watch }: { watch: React.RefObject<HTMLElement | null> }) {
   const textLabel = channel === "sms" ? "Text" : messageLabel;
   const ext = (h: string) => (h.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});
   const items = [
-    booking.href && { key: "book", href: booking.href, cls: "cbtn cbtn-primary hx-cta", label: "Book a call", icon: null, span: "2fr" },
+    booking.href && { key: "book", href: booking.href, cls: "cbtn cbtn-primary hx-cta", label: booking.barLabel, icon: null, span: "2fr" },
     call && { key: "call", href: call, cls: "cbtn hx-bar-dark", label: L.call, icon: <Phone aria-hidden className="size-[18px]" strokeWidth={2} />, span: "1fr" },
     message && { key: "msg", href: message, cls: "cbtn hx-bar-outline", label: booking.href ? textLabel : messageLabel, icon: booking.href ? null : <MessageIcon className="size-[18px]" />, span: "1fr" },
   ].filter(Boolean) as { key: string; href: string; cls: string; label: string; icon: ReactNode; span: string }[];
